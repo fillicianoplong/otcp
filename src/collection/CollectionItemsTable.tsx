@@ -31,6 +31,7 @@ const COLLECTION_COLUMNS: readonly TableColumn[] = [
   { id: 'rarity', label: 'Rarity' },
   { id: 'condition', label: 'Condition' },
   { id: 'purchase', label: 'Purchase price' },
+  { id: 'myValue', label: 'My value', defaultVisible: false },
   { id: 'market', label: 'Market price' },
   { id: 'note', label: 'Note', defaultVisible: false },
   { id: 'variants', label: 'Variants', defaultVisible: false },
@@ -65,6 +66,14 @@ function cellForColumn(
           value={item.purchasePrice}
           label="Purchase price"
           onCommit={(value) => onPatch(item.id, { purchasePrice: value })}
+        />
+      );
+    case 'myValue':
+      return (
+        <EditableUsdCell
+          value={item.myValue}
+          label="My value"
+          onCommit={(value) => onPatch(item.id, { myValue: value })}
         />
       );
     case 'market':

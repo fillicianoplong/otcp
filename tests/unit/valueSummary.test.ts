@@ -13,4 +13,12 @@ describe('value summary totals', () => {
     expect(totals.profitLoss).toBe(2);
     expect(totals.pricedCount).toBe(1);
   });
+
+  it('uses my value for current totals when set', () => {
+    const totals = computeValueTotals([
+      { quantity: 2, marketUnit: 4, purchaseUnit: 3, myValueUnit: 10 },
+    ]);
+    expect(totals.current).toBe(20);
+    expect(totals.profitLoss).toBe(5);
+  });
 });
