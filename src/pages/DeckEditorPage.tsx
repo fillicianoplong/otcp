@@ -8,7 +8,10 @@ import { catalogSmallImageUrl } from '../catalog/cardArt.ts';
 import { getGuestDeckDraft, updateGuestDeckDraft } from '../deckStore/guestDeckDraftStore.ts';
 import type { GuestDeckDraft, GuestDeckDraftUpdate } from '../deckStore/types.ts';
 import { DeckZoneList } from '../deckEditor/DeckZoneList.tsx';
-import { DECK_EDITOR_SPLIT_MIN_PX } from '../deckEditor/deckEditorLayout.ts';
+import {
+  CARD_FINDER_PANEL_WIDTH_CSS,
+  DECK_EDITOR_SPLIT_MIN_PX,
+} from '../deckEditor/deckEditorLayout.ts';
 import { DeckInteractionProvider } from '../deckEditor/deckInteraction.tsx';
 import { readDropTarget, type DeckDropTarget } from '../deckEditor/deckInteractionContext.ts';
 import {
@@ -649,10 +652,11 @@ export function DeckEditorPage() {
         {!showLibraryInSheet ? messageNode : null}
 
         <div
-          className={
+          className={desktop ? 'grid items-start gap-4' : 'flex flex-col gap-4'}
+          style={
             desktop
-              ? 'grid grid-cols-[18rem_minmax(0,1fr)] items-start gap-4'
-              : 'flex flex-col gap-4'
+              ? { gridTemplateColumns: `${CARD_FINDER_PANEL_WIDTH_CSS} minmax(0, 1fr)` }
+              : undefined
           }
         >
           {desktop ? (

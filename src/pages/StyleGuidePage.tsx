@@ -1,5 +1,8 @@
 import { useEffect, useId, useState } from 'react';
 
+import { CardFinderViewToggle } from '../cardFinder/CardFinderViewToggle.tsx';
+import { EditorCardRow } from '../cardFinder/EditorCardRow.tsx';
+import { QuantityStepper } from '../cardFinder/QuantityStepper.tsx';
 import { CollapsibleFilterSection } from '../catalog/CollapsibleFilterSection.tsx';
 import { GameFilterGroup } from '../catalog/GameFilterGroup.tsx';
 import { listGames, DEFAULT_GAME_ID } from '../games/registry.ts';
@@ -37,6 +40,8 @@ import {
   tableHeadClass,
   tableWrapClass,
 } from '../ui/classes.ts';
+import monsterFixture from '../../tests/fixtures/schema/monster-normal.json';
+import { validateYugiohCard } from '../shared/schema/card.ts';
 import {
   defaultTableColumnVisibility,
   normalizeTableColumnOrder,
@@ -104,6 +109,14 @@ const TABLE_CELLS: Record<string, string> = {
   attribute: 'DARK',
   atk: '2500',
 };
+
+const styleGuideSampleCard = (() => {
+  const parsed = validateYugiohCard(monsterFixture);
+  if (!parsed.ok) {
+    throw new Error('style guide monster fixture invalid');
+  }
+  return parsed.data;
+})();
 
 function TokenSwatch({ name, label }: { name: string; label: string }) {
   return (
@@ -223,6 +236,8 @@ export function StyleGuidePage() {
   );
   const [catalogSort, setCatalogSort] = useState<CatalogTableSortState>(DEFAULT_CATALOG_TABLE_SORT);
   const [deckSort, setDeckSort] = useState<'type' | 'name' | 'added'>('type');
+  const [finderDemoQty, setFinderDemoQty] = useState(0);
+  const [finderView, setFinderView] = useState<'list' | 'grid'>('list');
   const [tableOrder, setTableOrder] = useState<readonly string[]>(() =>
     normalizeTableColumnOrder(TABLE_COLUMNS, null),
   );
@@ -502,6 +517,38 @@ export function StyleGuidePage() {
               </tr>
             </tbody>
           </table>
+        </div>
+      </section>
+
+      <section className="flex flex-col gap-3" aria-labelledby="sg-card-finder">
+        <SectionHeader id="sg-card-finder" size="section">
+          Card finder
+        </SectionHeader>
+        <p className="text-sm text-text-2">
+          Shared in-editor search rows: compact list with a quantity stepper, plus list/grid toggle
+          used in the finder toolbar.
+        </p>
+        <CardFinderViewToggle value={finderView} onChange={setFinderView} />
+        <ul className="max-w-xl">
+          <EditorCardRow
+            card={styleGuideSampleCard satisfies YugiohCard}
+            formatId="advanced"
+            quantity={finderDemoQty}
+            addLabel="Add Dark Magician"
+            removeLabel="Remove one Dark Magician"
+            onAdd={() => setFinderDemoQty((count) => count + 1)}
+            onRemove={() => setFinderDemoQty((count) => Math.max(0, count - 1))}
+          />
+        </ul>
+        <div className="max-w-xs">
+          <QuantityStepper
+            quantity={finderDemoQty}
+            addLabel="Add Dark Magician"
+            removeLabel="Remove one Dark Magician"
+            onAdd={() => setFinderDemoQty((count) => count + 1)}
+            onRemove={() => setFinderDemoQty((count) => Math.max(0, count - 1))}
+            cardName="Dark Magician"
+          />
         </div>
       </section>
 

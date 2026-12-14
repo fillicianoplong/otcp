@@ -1,8 +1,8 @@
 import type { DragEvent } from 'react';
 
 import { BanThumbMarker } from '../catalog/BanThumbMarker.tsx';
-import { Button } from '../ui/Button.tsx';
 import { ListThumb } from '../ui/ListRow.tsx';
+import { QuantityStepper } from './QuantityStepper.tsx';
 import { editorRowClass } from '../ui/classes.ts';
 import { CatalogArtImage } from '../catalog/CatalogArtImage.tsx';
 import { resolveCardBanForFormat } from '../catalog/formatBanContext.ts';
@@ -58,19 +58,14 @@ export function EditorCardRow({
         <p className="truncate text-sm font-medium text-heading">{card.name}</p>
         {typeLine ? <p className="truncate text-xs text-text-2">{typeLine}</p> : null}
       </div>
-      <div
-        className="ml-auto flex shrink-0 items-center"
-        role="group"
-        aria-label={`Copies of ${card.name}`}
-      >
-        <Button variant="icon" aria-label={removeLabel} disabled={quantity <= 0} onClick={onRemove}>
-          −
-        </Button>
-        <span className="w-8 text-center text-sm tabular-nums text-heading">{quantity}</span>
-        <Button variant="icon" aria-label={addLabel} onClick={onAdd}>
-          +
-        </Button>
-      </div>
+      <QuantityStepper
+        quantity={quantity}
+        addLabel={addLabel}
+        removeLabel={removeLabel}
+        onAdd={onAdd}
+        onRemove={onRemove}
+        cardName={card.name}
+      />
     </li>
   );
 }
