@@ -2,8 +2,8 @@ import { z } from 'zod';
 
 import { readLocalStorageString, writeLocalStorageString } from '../shared/safeLocalStorage.ts';
 import type { SavedFilterPreset } from './filterPresetTypes.ts';
-import { parseFilterPresetFilterState, serializeFilterPresetState } from './filterPresetTypes.ts';
-import type { FilterState } from './filterEngine.ts';
+import { parseFilterPresetFilterState } from './filterPresetTypes.ts';
+import { serializeFilterState, type FilterState } from './filterEngine.ts';
 import type { FormatId } from '../format/formatCatalog.ts';
 import type { GameId } from '../games/types.ts';
 
@@ -63,7 +63,7 @@ function writePresets(presets: SavedFilterPreset[]): void {
       version: GUEST_FILTER_PRESETS_STORAGE_VERSION,
       presets: presets.map((preset) => ({
         ...preset,
-        filterState: serializeFilterPresetState(preset.filterState),
+        filterState: serializeFilterState(preset.filterState),
       })),
     }),
   );
@@ -85,7 +85,7 @@ export function saveGuestFilterPreset(options: {
     name: options.name.trim(),
     gameId: options.gameId,
     formatId: options.formatId,
-    filterState: serializeFilterPresetState(options.filterState),
+    filterState: options.filterState,
     updatedAt: new Date().toISOString(),
   };
   presets.push(created);

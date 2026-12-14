@@ -13,6 +13,10 @@ import {
   writeSearchTablePrefsToLocalStorage,
 } from '../../catalog/catalogTablePrefsStorage.ts';
 import {
+  columnSetupFromCatalogVisibility,
+  writeSearchColumnConfigSetup,
+} from '../../catalog/searchTableColumnBridge.ts';
+import {
   parseColumnConfigSetup,
   parseColumnConfigSetupLoose,
   writeColumnConfigSetup,
@@ -102,6 +106,9 @@ export function readLocalSearchTablePrefs(): SearchTablePrefsSnapshot | null {
 
 export function applyLocalSearchTablePrefs(snapshot: SearchTablePrefsSnapshot): void {
   writeSearchTablePrefsToLocalStorage(snapshot);
+  writeSearchColumnConfigSetup(
+    columnSetupFromCatalogVisibility(snapshot.visibility, snapshot.order),
+  );
 }
 
 /** Server wins when set; otherwise local values seed the profile on sign-in. */

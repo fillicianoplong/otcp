@@ -18,6 +18,8 @@ import {
   readSearchTablePrefsForUi,
   useProfileViewPreferenceRevision,
 } from '../shared/profile';
+import { scheduleProfileTableColumnSync } from '../shared/profile/tableColumnProfileSync.ts';
+import { columnSetupFromCatalogVisibility } from '../catalog/searchTableColumnBridge.ts';
 import { FORMAT_QUERY_KEY } from '../catalog/formatBanContext.ts';
 import { formatDisplayName } from '../format/formatCatalog.ts';
 import {
@@ -172,6 +174,10 @@ export function SearchPage() {
     (next: CatalogTableColumnVisibility) => {
       setTableColumnVisibility(next);
       persistSearchTablePreferences({ visibility: next, sort: tableSort, order: tableColumnOrder });
+      scheduleProfileTableColumnSync(
+        'search',
+        columnSetupFromCatalogVisibility(next, tableColumnOrder),
+      );
     },
     [tableColumnOrder, tableSort],
   );
@@ -185,6 +191,10 @@ export function SearchPage() {
         sort: tableSort,
         order,
       });
+      scheduleProfileTableColumnSync(
+        'search',
+        columnSetupFromCatalogVisibility(tableColumnVisibility, order),
+      );
     },
     [tableColumnVisibility, tableSort],
   );

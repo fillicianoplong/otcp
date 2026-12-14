@@ -19,6 +19,6 @@ describe('value summary totals', () => {
       { quantity: 2, marketUnit: 4, purchaseUnit: 3, myValueUnit: 10 },
     ]);
     expect(totals.current).toBe(20);
-    expect(totals.profitLoss).toBe(5);
+    expect(totals.profitLoss).toBe(2);
   });
 });

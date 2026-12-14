@@ -1,3 +1,6 @@
+/**
+ * @vitest-environment jsdom
+ */
 import { afterEach, describe, expect, it } from 'vitest';
 
 import {
@@ -22,7 +25,7 @@ afterEach(() => {
 describe('columnConfigStore', () => {
   it('returns defaults when nothing is saved', () => {
     const setup = readColumnConfigSetup(TABLE_KEY, COLUMNS);
-    expect(setup.order).toEqual(['qty', 'set']);
+    expect(setup.order).toEqual(['name', 'qty', 'set']);
     expect(setup.visibility.qty).toBe(true);
   });
 
