@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
 
+import { deckExportRequiresAccountPath } from '../../src/deckStore/deckExportGate.ts';
 import {
   deckSaveRequiresAccountPath,
   deckShareRequiresAccountPath,
@@ -22,5 +23,9 @@ describe('deckSignInGate', () => {
   it('does not redirect signed-in users', () => {
     expect(deckSaveRequiresAccountPath(true, 'draft-1')).toBeNull();
     expect(deckShareRequiresAccountPath(true, 'draft-2')).toBeNull();
+  });
+
+  it('never blocks export for guests', () => {
+    expect(deckExportRequiresAccountPath()).toBeNull();
   });
 });

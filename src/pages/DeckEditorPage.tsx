@@ -7,6 +7,7 @@ import { LIBRARY_GRID_COLUMNS, LIBRARY_SHEET_COLUMNS } from '../cardFinder/libra
 import { catalogSmallImageUrl } from '../catalog/cardArt.ts';
 import { getGuestDeckDraft, updateGuestDeckDraft } from '../deckStore/guestDeckDraftStore.ts';
 import type { GuestDeckDraft, GuestDeckDraftUpdate } from '../deckStore/types.ts';
+import { DeckExportMenu } from '../deckEditor/DeckExportMenu.tsx';
 import { DeckYdkImport } from '../deckEditor/DeckYdkImport.tsx';
 import { DeckZoneList } from '../deckEditor/DeckZoneList.tsx';
 import {
@@ -55,7 +56,10 @@ import { PageContainer } from '../ui/PageContainer.tsx';
 import { SectionHeader } from '../ui/SectionHeader.tsx';
 import { SortSelect } from '../ui/SortSelect.tsx';
 import { Toolbar } from '../ui/Toolbar.tsx';
-import { exportCardLookupFromCatalog } from '../exportCodec/deckListsFromDraft.ts';
+import {
+  deckExportListsFromDraft,
+  exportCardLookupFromCatalog,
+} from '../exportCodec/deckListsFromDraft.ts';
 import type { DeckExportLists } from '../exportCodec/types.ts';
 import type { YugiohCard } from '../shared/schema/card.ts';
 
@@ -611,11 +615,19 @@ export function DeckEditorPage() {
             actions={
               <>
                 {exportLookup ? (
-                  <DeckYdkImport
-                    lookup={exportLookup}
-                    onImported={applyImportedLists}
-                    onRefused={(text) => setMessage({ tone: 'refuse', text })}
-                  />
+                  <>
+                    <DeckExportMenu
+                      lists={deckExportListsFromDraft(draft)}
+                      lookup={exportLookup}
+                      ydkFilename="deck.ydk"
+                      onStatus={(text, tone) => setMessage({ tone, text })}
+                    />
+                    <DeckYdkImport
+                      lookup={exportLookup}
+                      onImported={applyImportedLists}
+                      onRefused={(text) => setMessage({ tone: 'refuse', text })}
+                    />
+                  </>
                 ) : null}
                 <CardFinderViewToggle
                   value={zoneView}

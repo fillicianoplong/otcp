@@ -18,6 +18,7 @@ export {
   markGuestDraftImportsDeclined,
   shouldOfferGuestDraftImport,
 } from './guestDraftImportPrompt.ts';
+export { deckExportRequiresAccountPath } from './deckExportGate.ts';
 export { deckSaveRequiresAccountPath, deckShareRequiresAccountPath } from './deckSignInGate.ts';
 export type { DeckStoreError, DeckStoreOk, DeckStoreResult } from './outcomes.ts';
 export {

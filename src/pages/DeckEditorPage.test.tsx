@@ -113,6 +113,14 @@ afterEach(() => {
 });
 
 describe('DeckEditorPage', () => {
+  it('offers Export for a guest draft without sign-in', async () => {
+    mockViewport(true);
+    const draft = createGuestDeckDraft({ name: 'Locals', formatId: 'advanced' });
+    renderEditor(draft.id);
+    expect(await screen.findByRole('button', { name: 'Export' })).toBeEnabled();
+    expect(screen.getByRole('button', { name: 'Import YDK' })).toBeEnabled();
+  });
+
   it('renames the open deck on the page and keeps the name after reload', async () => {
     mockViewport(true);
     const draft = createGuestDeckDraft({ name: 'Locals', formatId: 'advanced' });
