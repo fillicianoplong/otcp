@@ -8,16 +8,24 @@ type ListRowProps = {
   state?: LinkProps['state'];
   label: string;
   onClick?: () => void;
+  trailing?: ReactNode;
   children: ReactNode;
 };
 
 /** Search list row: thumbnail, name, and the desktop stat columns. */
-export function ListRow({ to, state, label, onClick, children }: ListRowProps) {
+export function ListRow({ to, state, label, onClick, trailing, children }: ListRowProps) {
   return (
-    <li>
-      <Link to={to} state={state} onClick={onClick} aria-label={label} className={listRowLinkClass}>
+    <li className={trailing ? 'flex items-stretch gap-1' : undefined}>
+      <Link
+        to={to}
+        state={state}
+        onClick={onClick}
+        aria-label={label}
+        className={[listRowLinkClass, trailing ? 'min-w-0 flex-1' : null].filter(Boolean).join(' ')}
+      >
         {children}
       </Link>
+      {trailing}
     </li>
   );
 }

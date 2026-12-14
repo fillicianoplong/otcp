@@ -17,6 +17,7 @@ import {
   buildListRowStatsLine,
   buildListRowTypeLine,
 } from './listRowModel.ts';
+import { SearchAddToCollection } from '../collection/SearchAddToCollection.tsx';
 import { ListRowCompactIcons } from './ListRowCompactIcons.tsx';
 import { YgoCardIcon } from '../components/YgoCardIcon.tsx';
 
@@ -119,6 +120,7 @@ export function CardListRow({
       state={linkState ?? cardDetailLinkStateFromSearch()}
       onClick={onBeforeNavigate}
       label={tileLabel}
+      trailing={<SearchAddToCollection card={card} />}
     >
       <ListRowThumbnail card={card} imageId={imageId} formatParam={formatParam} />
       <div className="min-w-0">

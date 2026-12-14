@@ -57,6 +57,7 @@ import { YgoCardIcon } from '../components/YgoCardIcon.tsx';
 import { formatPriceSnapshotDate } from '../prices/formatPrice.ts';
 import { LinkedRow } from '../ui/ListRow.tsx';
 import { InfoCard } from '../ui/InfoCard.tsx';
+import { AddToCollectionButton } from '../collection/AddToCollectionButton.tsx';
 import { PageContainer } from '../ui/PageContainer.tsx';
 import { PageTitle } from '../ui/PageTitle.tsx';
 import { SectionHeader } from '../ui/SectionHeader.tsx';
@@ -627,6 +628,7 @@ function CardDetailReadyView({
             <PageTitle className="min-w-0">{card.name}</PageTitle>
             <CardDetailBanStatus card={card} formatParam={formatParam} />
           </header>
+          <AddToCollectionButton card={card} />
           <CardDetailInfoChips card={card} />
           {descriptionBlocks.pendulumEffect ? (
             <section className="flex flex-col gap-2" aria-labelledby="card-pendulum-heading">

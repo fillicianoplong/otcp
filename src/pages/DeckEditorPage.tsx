@@ -7,6 +7,7 @@ import { LIBRARY_GRID_COLUMNS, LIBRARY_SHEET_COLUMNS } from '../cardFinder/libra
 import { catalogSmallImageUrl } from '../catalog/cardArt.ts';
 import { getGuestDeckDraft, updateGuestDeckDraft } from '../deckStore/guestDeckDraftStore.ts';
 import type { GuestDeckDraft, GuestDeckDraftUpdate } from '../deckStore/types.ts';
+import { DeckAddToCollectionButton } from '../deckEditor/DeckAddToCollectionButton.tsx';
 import { DeckExportMenu } from '../deckEditor/DeckExportMenu.tsx';
 import { DeckYdkImport } from '../deckEditor/DeckYdkImport.tsx';
 import { DeckZoneList } from '../deckEditor/DeckZoneList.tsx';
@@ -615,6 +616,7 @@ export function DeckEditorPage() {
           <Toolbar
             actions={
               <>
+                <DeckAddToCollectionButton draft={draft} catalogById={catalogById} />
                 {exportLookup ? (
                   <>
                     <DeckExportMenu
