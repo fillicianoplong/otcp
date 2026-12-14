@@ -7,7 +7,10 @@ import { LIBRARY_GRID_COLUMNS, LIBRARY_SHEET_COLUMNS } from '../cardFinder/libra
 import { catalogSmallImageUrl } from '../catalog/cardArt.ts';
 import { getGuestDeckDraft, updateGuestDeckDraft } from '../deckStore/guestDeckDraftStore.ts';
 import type { GuestDeckDraft, GuestDeckDraftUpdate } from '../deckStore/types.ts';
+import { DeckAddMissingToListButton } from '../deckEditor/DeckAddMissingToListButton.tsx';
 import { DeckAddToCollectionButton } from '../deckEditor/DeckAddToCollectionButton.tsx';
+import { deckMissingEntries, ownedMissingCaption } from '../deckEditor/deckOwnedMissing.ts';
+import { ownedCountForCard } from '../collectionStore/index.ts';
 import { DeckExportMenu } from '../deckEditor/DeckExportMenu.tsx';
 import { DeckYdkImport } from '../deckEditor/DeckYdkImport.tsx';
 import { DeckZoneList } from '../deckEditor/DeckZoneList.tsx';
@@ -205,6 +208,11 @@ export function DeckEditorPage() {
   const exportLookup = useMemo(
     () => (catalogState.status === 'ready' ? exportCardLookupFromCatalog(catalogState.cards) : null),
     [catalogState],
+  );
+
+  const missingEntries = useMemo(
+    () => (draft ? deckMissingEntries(listsFromDraft(draft)) : []),
+    [draft],
   );
 
   const genesysStatus = useMemo(() => {
@@ -617,6 +625,10 @@ export function DeckEditorPage() {
             actions={
               <>
                 <DeckAddToCollectionButton draft={draft} catalogById={catalogById} />
+                <DeckAddMissingToListButton
+                  missing={missingEntries}
+                  catalogById={catalogById}
+                />
                 {exportLookup ? (
                   <>
                     <DeckExportMenu
@@ -734,6 +746,9 @@ export function DeckEditorPage() {
             onTileSize={setTileSizePx}
             viewMode={zoneView}
             sortMode={zoneSort}
+            ownedCaptionForCard={(cardId, inDeckQty) =>
+              ownedMissingCaption(ownedCountForCard(cardId), inDeckQty)
+            }
           />
         </div>
 

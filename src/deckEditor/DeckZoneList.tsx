@@ -36,6 +36,7 @@ export function DeckZoneList({
   onTileSize,
   viewMode,
   sortMode,
+  ownedCaptionForCard,
 }: {
   formatId: FormatId;
   zones: Record<DeckZone, readonly number[]>;
@@ -53,6 +54,7 @@ export function DeckZoneList({
   onTileSize: (px: number) => void;
   viewMode: DeckZoneViewMode;
   sortMode: DeckZoneSortMode;
+  ownedCaptionForCard?: (cardId: number, inDeckQty: number) => string | undefined;
 }) {
   const measureRef = useRef<HTMLElement | null>(null);
   useLayoutEffect(() => {
@@ -194,6 +196,7 @@ export function DeckZoneList({
                       removeLabel={`Remove one ${card.name} from ${label}`}
                       onAdd={() => onAddToZone(zone, card)}
                       onRemove={() => onRemoveFromZone(zone, card.id)}
+                      metaLine={ownedCaptionForCard?.(card.id, entry.qty)}
                     />
                   );
                 })}

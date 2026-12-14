@@ -21,6 +21,7 @@ export function EditorCardRow({
   draggable = false,
   onDragStart,
   testId,
+  metaLine,
 }: {
   card: YugiohCard;
   formatId: FormatId;
@@ -32,6 +33,7 @@ export function EditorCardRow({
   draggable?: boolean;
   onDragStart?: (event: DragEvent<HTMLLIElement>) => void;
   testId?: string;
+  metaLine?: string;
 }) {
   const typeLine = buildListRowTypeLine(card);
   const banStatus = resolveCardBanForFormat(card, formatId);
@@ -57,6 +59,7 @@ export function EditorCardRow({
       <div className="min-w-0 flex-1">
         <p className="truncate text-sm font-medium text-heading">{card.name}</p>
         {typeLine ? <p className="truncate text-xs text-text-2">{typeLine}</p> : null}
+        {metaLine ? <p className="truncate text-xs text-text-2">{metaLine}</p> : null}
       </div>
       <QuantityStepper
         quantity={quantity}
