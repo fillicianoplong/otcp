@@ -7,6 +7,7 @@ import { LIBRARY_GRID_COLUMNS, LIBRARY_SHEET_COLUMNS } from '../cardFinder/libra
 import { catalogSmallImageUrl } from '../catalog/cardArt.ts';
 import { getGuestDeckDraft, updateGuestDeckDraft } from '../deckStore/guestDeckDraftStore.ts';
 import type { GuestDeckDraft, GuestDeckDraftUpdate } from '../deckStore/types.ts';
+import { DeckYdkImport } from '../deckEditor/DeckYdkImport.tsx';
 import { DeckZoneList } from '../deckEditor/DeckZoneList.tsx';
 import {
   CARD_FINDER_PANEL_WIDTH_CSS,
@@ -54,6 +55,8 @@ import { PageContainer } from '../ui/PageContainer.tsx';
 import { SectionHeader } from '../ui/SectionHeader.tsx';
 import { SortSelect } from '../ui/SortSelect.tsx';
 import { Toolbar } from '../ui/Toolbar.tsx';
+import { exportCardLookupFromCatalog } from '../exportCodec/deckListsFromDraft.ts';
+import type { DeckExportLists } from '../exportCodec/types.ts';
 import type { YugiohCard } from '../shared/schema/card.ts';
 
 const panelClassName = 'rounded-md border border-border bg-surface p-4';
@@ -193,6 +196,10 @@ export function DeckEditorPage() {
 
   const setIndex = catalogState.status === 'ready' ? catalogState.setIndex : undefined;
   const catalogCards = catalogState.status === 'ready' ? catalogState.cards : [];
+  const exportLookup = useMemo(
+    () => (catalogState.status === 'ready' ? exportCardLookupFromCatalog(catalogState.cards) : null),
+    [catalogState],
+  );
 
   const genesysStatus = useMemo(() => {
     if (!draft || !isGenesysFormat(draft.formatId)) {
@@ -451,6 +458,20 @@ export function DeckEditorPage() {
     if (next) setDraft(next);
   };
 
+  const applyImportedLists = (lists: DeckExportLists) => {
+    const patch: GuestDeckDraftUpdate = {
+      main: lists.main,
+      extra: lists.extra,
+      side: lists.side,
+      skillId: lists.skillId ?? null,
+    };
+    const updated = updateGuestDeckDraft(draft.id, patch);
+    if (!updated) return;
+    setDraft(updated);
+    setSkillRefusalMessage(null);
+    setMessage({ tone: 'ok', text: 'Imported deck from YDK.' });
+  };
+
   const trySetSkill = (skillCardId: number) => {
     if (catalogState.status !== 'ready') {
       setSkillRefusalMessage('Catalog is still loading.');
@@ -588,13 +609,22 @@ export function DeckEditorPage() {
           </form>
           <Toolbar
             actions={
-              <CardFinderViewToggle
-                value={zoneView}
-                onChange={chooseZoneView}
-                groupLabel="Deck view"
-                listLabel="Deck list view"
-                gridLabel="Deck grid view"
-              />
+              <>
+                {exportLookup ? (
+                  <DeckYdkImport
+                    lookup={exportLookup}
+                    onImported={applyImportedLists}
+                    onRefused={(text) => setMessage({ tone: 'refuse', text })}
+                  />
+                ) : null}
+                <CardFinderViewToggle
+                  value={zoneView}
+                  onChange={chooseZoneView}
+                  groupLabel="Deck view"
+                  listLabel="Deck list view"
+                  gridLabel="Deck grid view"
+                />
+              </>
             }
           >
             <SortSelect

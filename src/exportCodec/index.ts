@@ -1,3 +1,7 @@
+export {
+  deckExportListsFromDraft,
+  exportCardLookupFromCatalog,
+} from './deckListsFromDraft.ts';
 export { encodeMassEntry } from './massEntry.ts';
 export { encodePlainTextDeck } from './plainText.ts';
 export { encodeYdk, importYdk, normalizeYdkMarker } from './ydk.ts';

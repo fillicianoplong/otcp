@@ -531,7 +531,7 @@ export function StyleGuidePage() {
         <CardFinderViewToggle value={finderView} onChange={setFinderView} />
         <ul className="max-w-xl">
           <EditorCardRow
-            card={styleGuideSampleCard satisfies YugiohCard}
+            card={styleGuideSampleCard}
             formatId="advanced"
             quantity={finderDemoQty}
             addLabel="Add Dark Magician"
