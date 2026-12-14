@@ -8,6 +8,7 @@ import { DeckEditorPage } from './pages/DeckEditorPage';
 import { DecksPage } from './pages/DecksPage';
 import { FormatsPage } from './pages/FormatsPage';
 import { FormatDetailPage } from './pages/FormatDetailPage';
+import { ListEditorPage } from './pages/ListEditorPage.tsx';
 import { ListsPage } from './pages/ListsPage';
 import { NotFoundPage } from './pages/NotFoundPage';
 import { AboutPage } from './pages/AboutPage';
@@ -34,6 +35,7 @@ export function App() {
               <Route path="decks/edit/:draftId" element={<DeckEditorPage />} />
               <Route path="collection" element={<CollectionPage />} />
               <Route path="lists" element={<ListsPage />} />
+              <Route path="lists/edit/:listId" element={<ListEditorPage />} />
               <Route path="about" element={<AboutPage />} />
               <Route path="styleguide" element={<StyleGuidePage />} />
               <Route path="account" element={<AccountPage />} />
