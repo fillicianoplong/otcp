@@ -24,9 +24,38 @@ function spa404Fallback(): Plugin {
 export default defineConfig({
   base: '/otcp/',
   plugins: [react(), tailwindcss(), devArtFixturesPlugin(), spa404Fallback()],
+  build: {
+    rollupOptions: {
+      output: {
+        manualChunks(id) {
+          if (!id.includes('node_modules')) {
+            return undefined;
+          }
+          if (id.includes('react-dom') || id.includes('react-router') || id.includes('/react/')) {
+            return 'vendor-react';
+          }
+          if (id.includes('@supabase')) {
+            return 'vendor-supabase';
+          }
+          return 'vendor-misc';
+        },
+      },
+    },
+  },
   test: {
     environment: 'node',
     setupFiles: ['tests/setup.ts'],
     include: ['src/**/*.test.ts', 'src/**/*.test.tsx', 'tests/**/*.test.ts', 'spikes/**/*.test.ts'],
+    coverage: {
+      provider: 'v8',
+      include: ['src/shared/schema/**/*.ts', 'src/exportCodec/**/*.ts'],
+      exclude: ['**/*.test.ts', '**/*.test.tsx'],
+      thresholds: {
+        lines: 80,
+        functions: 80,
+        branches: 70,
+        statements: 80,
+      },
+    },
   },
 });
