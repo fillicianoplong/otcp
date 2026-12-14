@@ -9,7 +9,10 @@ export type DeckMissingEntry = {
   missing: number;
 };
 
-export function deckMissingEntries(lists: DeckCardLists): DeckMissingEntry[] {
+export function deckMissingEntries(
+  lists: DeckCardLists,
+  ownedCount: (cardId: number) => number = ownedCountForCard,
+): DeckMissingEntry[] {
   const counts = new Map<number, number>();
   for (const id of allDeckIds({
     main: lists.main,
@@ -21,7 +24,7 @@ export function deckMissingEntries(lists: DeckCardLists): DeckMissingEntry[] {
   }
   const entries: DeckMissingEntry[] = [];
   for (const [cardId, inDeck] of counts) {
-    const owned = ownedCountForCard(cardId);
+    const owned = ownedCount(cardId);
     const missing = Math.max(0, inDeck - owned);
     entries.push({ cardId, inDeck, owned, missing });
   }

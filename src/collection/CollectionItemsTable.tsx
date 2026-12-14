@@ -1,14 +1,11 @@
-import { useMemo, useSyncExternalStore } from 'react';
+import { useMemo } from 'react';
 import { Link } from 'react-router';
 
 import { CatalogArtImage } from '../catalog/CatalogArtImage.tsx';
 import { useCardCatalog } from '../catalog/useCardCatalog.ts';
 import { buildSearchCardDetailPath } from '../catalog/searchCardLinks.ts';
-import {
-  listGuestCollectionItems,
-  subscribeGuestCollection,
-  type CollectionItem,
-} from '../collectionStore/index.ts';
+import { useCollectionData } from './CollectionDataContext.tsx';
+import type { CollectionItem } from '../collectionStore/index.ts';
 import type { YugiohCard } from '../shared/schema/card.ts';
 import { ColumnHeader } from '../ui/ColumnHeader.tsx';
 import {
@@ -36,14 +33,6 @@ const COLLECTION_COLUMNS: readonly TableColumn[] = [
   { id: 'purchase', label: 'Purchase price' },
   { id: 'market', label: 'Market price' },
 ];
-
-function subscribeCollection(onStoreChange: () => void): () => void {
-  return subscribeGuestCollection(onStoreChange);
-}
-
-function getCollectionSnapshot(): CollectionItem[] {
-  return listGuestCollectionItems();
-}
 
 function cellForColumn(
   columnId: string,
@@ -100,11 +89,7 @@ function CollectionCompactRow({ item, card }: { item: CollectionItem; card: Yugi
 
 export function CollectionItemsTable() {
   const catalog = useCardCatalog();
-  const items = useSyncExternalStore(
-    subscribeCollection,
-    getCollectionSnapshot,
-    getCollectionSnapshot,
-  );
+  const { items } = useCollectionData();
   const { visibility, order, setVisibility, setOrder } = useTableColumnSetup(
     'collection',
     COLLECTION_COLUMNS,

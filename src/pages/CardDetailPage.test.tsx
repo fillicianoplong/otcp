@@ -10,7 +10,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import sampleDevDataset from '../../public/data/datasets/sample-dev.json';
 import { YGO_CARD_ART_ASPECT_CLASS } from '../catalog/cardArtUrl.ts';
 import { OTCP_DATASET_SCHEMA_VERSION_LEGACY } from '../shared/schema/constants.ts';
-import { CardCatalogProvider } from '../catalog/CardCatalogProvider.tsx';
+import { AppDataProviders } from '../testProviders/AppDataProviders.tsx';
 import { clearCardCatalogCache } from '../catalog/loadCatalog.ts';
 import { CardDetailPage } from './CardDetailPage.tsx';
 
@@ -72,11 +72,11 @@ function mockCatalogFetch(dataset: SampleDataset = sampleDevDataset): void {
 function renderDetail(cardId: number, state?: unknown) {
   return render(
     <MemoryRouter initialEntries={[{ pathname: `/search/card/${cardId}`, state }]}>
-      <CardCatalogProvider>
+      <AppDataProviders>
         <Routes>
           <Route path="/search/card/:id" element={<CardDetailPage />} />
         </Routes>
-      </CardCatalogProvider>
+      </AppDataProviders>
     </MemoryRouter>,
   );
 }

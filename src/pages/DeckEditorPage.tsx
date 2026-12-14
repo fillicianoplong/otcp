@@ -9,8 +9,8 @@ import { getGuestDeckDraft, updateGuestDeckDraft } from '../deckStore/guestDeckD
 import type { GuestDeckDraft, GuestDeckDraftUpdate } from '../deckStore/types.ts';
 import { DeckAddMissingToListButton } from '../deckEditor/DeckAddMissingToListButton.tsx';
 import { DeckAddToCollectionButton } from '../deckEditor/DeckAddToCollectionButton.tsx';
+import { useCollectionData } from '../collection/CollectionDataContext.tsx';
 import { deckMissingEntries, ownedMissingCaption } from '../deckEditor/deckOwnedMissing.ts';
-import { ownedCountForCard } from '../collectionStore/index.ts';
 import { DeckExportMenu } from '../deckEditor/DeckExportMenu.tsx';
 import { DeckYdkImport } from '../deckEditor/DeckYdkImport.tsx';
 import { DeckZoneList } from '../deckEditor/DeckZoneList.tsx';
@@ -152,6 +152,7 @@ export function DeckEditorPage() {
   const { draftId } = useParams();
   const desktop = useMinViewportWidth(DECK_EDITOR_SPLIT_MIN_PX);
   const { state: catalogState } = useCardCatalog();
+  const { ownedCountForCard } = useCollectionData();
   const initialDraft = draftId ? getGuestDeckDraft(draftId) : null;
   const [draft, setDraft] = useState<GuestDeckDraft | null>(initialDraft);
   const [nameDraft, setNameDraft] = useState(initialDraft?.name ?? '');
@@ -211,8 +212,8 @@ export function DeckEditorPage() {
   );
 
   const missingEntries = useMemo(
-    () => (draft ? deckMissingEntries(listsFromDraft(draft)) : []),
-    [draft],
+    () => (draft ? deckMissingEntries(listsFromDraft(draft), ownedCountForCard) : []),
+    [draft, ownedCountForCard],
   );
 
   const genesysStatus = useMemo(() => {

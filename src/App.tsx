@@ -1,5 +1,6 @@
 import { BrowserRouter, Navigate, Route, Routes } from 'react-router';
 import { CardCatalogProvider } from './catalog';
+import { CollectionDataProvider } from './collection/CollectionDataContext.tsx';
 import { AppShell } from './components/AppShell';
 import { AuthProvider } from './shared/auth';
 import { AccountPage } from './pages/AccountPage';
@@ -22,8 +23,9 @@ export function App() {
   return (
     <BrowserRouter basename="/otcp">
       <AuthProvider>
-        <CardCatalogProvider>
-          <Routes>
+        <CollectionDataProvider>
+          <CardCatalogProvider>
+            <Routes>
             <Route element={<AppShell />}>
               <Route index element={<Navigate to="/search" replace />} />
               <Route path="search" element={<SearchPage />} />
@@ -44,8 +46,9 @@ export function App() {
               <Route path="notices" element={<Navigate to="/about" replace />} />
               <Route path="*" element={<NotFoundPage />} />
             </Route>
-          </Routes>
-        </CardCatalogProvider>
+            </Routes>
+          </CardCatalogProvider>
+        </CollectionDataProvider>
       </AuthProvider>
     </BrowserRouter>
   );

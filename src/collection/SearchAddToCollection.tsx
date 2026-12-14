@@ -1,12 +1,15 @@
 import type { YugiohCard } from '../shared/schema/card.ts';
 import { Button } from '../ui/Button.tsx';
-import { addOrIncrementCollectionItem, defaultPrintingFromCard } from '../collectionStore/index.ts';
+import { useCollectionData } from './CollectionDataContext.tsx';
+import { defaultPrintingFromCard } from '../collectionStore/index.ts';
 
 type SearchAddToCollectionProps = {
   card: YugiohCard;
 };
 
 export function SearchAddToCollection({ card }: SearchAddToCollectionProps) {
+  const { addOrIncrement } = useCollectionData();
+
   return (
     <Button
       type="button"
@@ -18,7 +21,7 @@ export function SearchAddToCollection({ card }: SearchAddToCollectionProps) {
         event.preventDefault();
         event.stopPropagation();
         const printing = defaultPrintingFromCard(card);
-        addOrIncrementCollectionItem({
+        void addOrIncrement({
           cardId: card.id,
           setCode: printing.setCode,
           rarity: printing.rarity,

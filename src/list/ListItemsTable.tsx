@@ -1,4 +1,4 @@
-import { useMemo, useSyncExternalStore } from 'react';
+import { useMemo } from 'react';
 import { Link } from 'react-router';
 
 import { CatalogArtImage } from '../catalog/CatalogArtImage.tsx';
@@ -23,12 +23,7 @@ import {
 } from '../ui/classes.ts';
 import { orderedVisibleTableColumns, type TableColumn } from '../ui/tableColumns.ts';
 import { useTableColumnSetup } from '../ui/useTableColumnVisibility.ts';
-import {
-  getGuestWantList,
-  removeWantListItem,
-  subscribeGuestWantLists,
-  type WantListItem,
-} from '../wantListStore/index.ts';
+import type { GuestWantList, WantListItem } from '../wantListStore/types.ts';
 
 const LIST_ITEM_COLUMNS: readonly TableColumn[] = [
   { id: 'name', label: 'Name', locked: true },
@@ -67,22 +62,22 @@ function cellForColumn(
 }
 
 type ListItemsTableProps = {
-  listId: string;
+  list: GuestWantList;
+  onRemoveItem: (itemId: string) => void;
+  onCheckOff: (
+    itemId: string,
+    options: { addToCollection: boolean; copyPurchasePrice: boolean },
+  ) => void | Promise<void>;
 };
 
-export function ListItemsTable({ listId }: ListItemsTableProps) {
+export function ListItemsTable({ list, onRemoveItem, onCheckOff }: ListItemsTableProps) {
   const catalog = useCardCatalog();
-  const list = useSyncExternalStore(
-    subscribeGuestWantLists,
-    () => getGuestWantList(listId),
-    () => null,
-  );
   const items = useMemo(
-    () => list?.items.filter((item) => !item.acquiredAt) ?? [],
+    () => list.items.filter((item) => !item.acquiredAt),
     [list],
   );
   const { visibility, order, setVisibility, setOrder } = useTableColumnSetup(
-    `list:${listId}`,
+    `list:${list.id}`,
     LIST_ITEM_COLUMNS,
   );
   const shown = orderedVisibleTableColumns(LIST_ITEM_COLUMNS, visibility, order);
@@ -91,10 +86,6 @@ export function ListItemsTable({ listId }: ListItemsTableProps) {
     if (catalog.state.status !== 'ready') return new Map<number, YugiohCard>();
     return new Map(catalog.state.cards.map((card) => [card.id, card] as const));
   }, [catalog.state]);
-
-  if (!list) {
-    return null;
-  }
 
   if (items.length === 0) {
     return (
@@ -163,16 +154,15 @@ export function ListItemsTable({ listId }: ListItemsTableProps) {
               </Link>
               <div className="flex shrink-0 flex-col gap-1">
                 <CheckOffListItemButton
-                  listId={listId}
-                  itemId={item.id}
                   cardName={name}
                   hasPurchasePrice={item.purchasePrice != null}
+                  onCheckOff={(options) => onCheckOff(item.id, options)}
                 />
                 <Button
                   type="button"
                   variant="secondary"
                   aria-label={`Remove ${name} from list`}
-                  onClick={() => removeWantListItem(listId, item.id)}
+                  onClick={() => onRemoveItem(item.id)}
                 >
                   Remove
                 </Button>
@@ -224,16 +214,15 @@ export function ListItemsTable({ listId }: ListItemsTableProps) {
                   <td className={tableCellClass}>
                     <div className="flex flex-wrap gap-2">
                       <CheckOffListItemButton
-                        listId={listId}
-                        itemId={item.id}
                         cardName={name}
                         hasPurchasePrice={item.purchasePrice != null}
+                        onCheckOff={(options) => onCheckOff(item.id, options)}
                       />
                       <Button
                         type="button"
                         variant="secondary"
                         aria-label={`Remove ${name} from list`}
-                        onClick={() => removeWantListItem(listId, item.id)}
+                        onClick={() => onRemoveItem(item.id)}
                       >
                         Remove
                       </Button>

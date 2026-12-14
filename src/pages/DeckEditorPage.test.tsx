@@ -8,7 +8,7 @@ import { createMemoryRouter, Outlet, RouterProvider } from 'react-router';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 import sampleDevDataset from '../../public/data/datasets/sample-dev.json';
-import { CardCatalogProvider } from '../catalog/CardCatalogProvider.tsx';
+import { AppDataProviders } from '../testProviders/AppDataProviders.tsx';
 import { clearCardCatalogCache } from '../catalog/loadCatalog.ts';
 import { clearGuestDeckDraftsStorage, createGuestDeckDraft, getGuestDeckDraft } from '../deckStore';
 import { CARD_FINDER_VIEW_STORAGE_KEY } from '../cardFinder/cardFinderView.ts';
@@ -85,9 +85,9 @@ function renderEditor(draftId: string) {
     [
       {
         element: (
-          <CardCatalogProvider>
+          <AppDataProviders>
             <Outlet />
-          </CardCatalogProvider>
+          </AppDataProviders>
         ),
         children: [
           { path: '/decks/edit/:draftId', element: <DeckEditorPage /> },

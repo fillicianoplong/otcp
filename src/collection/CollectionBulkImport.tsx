@@ -7,11 +7,12 @@ import {
 } from '../exportCodec/parseCollectionPlainText.ts';
 import { useCardCatalog } from '../catalog/useCardCatalog.ts';
 import { defaultPrintingFromCard } from '../collectionStore/printingFromCard.ts';
-import { addOrIncrementCollectionItem } from '../collectionStore/index.ts';
+import { useCollectionData } from './CollectionDataContext.tsx';
 import { Button } from '../ui/Button.tsx';
 
 export function CollectionBulkImport() {
   const { state } = useCardCatalog();
+  const { addOrIncrement } = useCollectionData();
   const [text, setText] = useState('');
   const [message, setMessage] = useState<string | null>(null);
 
@@ -42,26 +43,28 @@ export function CollectionBulkImport() {
         type="button"
         variant="secondary"
         onClick={() => {
-          const parsed = parseCollectionPlainText(text, nameToId);
-          if (!parsed.ok) {
-            setMessage(parsed.errors.join(' '));
-            return;
-          }
-          let count = 0;
-          for (const line of parsed.lines) {
-            const card = byId.get(line.cardId);
-            if (!card) continue;
-            const printing = defaultPrintingFromCard(card);
-            addOrIncrementCollectionItem({
-              cardId: line.cardId,
-              quantity: line.quantity,
-              setCode: line.setCode ?? printing.setCode,
-              rarity: printing.rarity,
-            });
-            count += 1;
-          }
-          setMessage(`Imported ${count} lines.`);
-          setText('');
+          void (async () => {
+            const parsed = parseCollectionPlainText(text, nameToId);
+            if (!parsed.ok) {
+              setMessage(parsed.errors.join(' '));
+              return;
+            }
+            let count = 0;
+            for (const line of parsed.lines) {
+              const card = byId.get(line.cardId);
+              if (!card) continue;
+              const printing = defaultPrintingFromCard(card);
+              await addOrIncrement({
+                cardId: line.cardId,
+                quantity: line.quantity,
+                setCode: line.setCode ?? printing.setCode,
+                rarity: printing.rarity,
+              });
+              count += 1;
+            }
+            setMessage(`Imported ${count} lines.`);
+            setText('');
+          })();
         }}
       >
         Import

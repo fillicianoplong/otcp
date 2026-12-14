@@ -1,9 +1,10 @@
-import { useMemo } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import { Link, useParams } from 'react-router';
 
 import { buildSearchCardDetailPath } from '../catalog/searchCardLinks.ts';
 import { useCardCatalog } from '../catalog/useCardCatalog.ts';
 import { formatStorePrice } from '../prices/formatPrice.ts';
+import { openShareByToken } from '../share/openShareClient.ts';
 import { readGuestListShare } from '../share/guestListShareStore.ts';
 import type { GuestWantList } from '../wantListStore/types.ts';
 import type { YugiohCard } from '../shared/schema/card.ts';
@@ -47,12 +48,35 @@ function SharedListItemsReadOnly({ list }: { list: GuestWantList }) {
   );
 }
 
-/** Read-only want list opened from a guest share token. */
+/** Read-only want list opened from a share token (guest snapshot or Supabase link). */
 export function ShareListPage() {
   const { token } = useParams();
-  const snapshot = token ? readGuestListShare(token) : null;
+  const guestList = token ? readGuestListShare(token) : null;
+  const [remoteList, setRemoteList] = useState<GuestWantList | null | 'loading'>(
+    () => (token && !guestList ? 'loading' : null),
+  );
 
-  if (!token || !snapshot) {
+  useEffect(() => {
+    if (!token || guestList) {
+      return;
+    }
+    let cancelled = false;
+    queueMicrotask(() => {
+      void openShareByToken(token).then((payload) => {
+        if (cancelled) return;
+        if (payload?.targetKind === 'want_list') {
+          setRemoteList(payload.list);
+        } else {
+          setRemoteList(null);
+        }
+      });
+    });
+    return () => {
+      cancelled = true;
+    };
+  }, [guestList, token]);
+
+  if (!token) {
     return (
       <PageContainer>
         <PageTitle>Share not found</PageTitle>
@@ -61,11 +85,31 @@ export function ShareListPage() {
     );
   }
 
+  const list = guestList ?? (remoteList === 'loading' ? undefined : remoteList);
+
+  if (list === null) {
+    return (
+      <PageContainer>
+        <PageTitle>Share not found</PageTitle>
+        <p className="text-sm text-text-2">This share link is invalid or has been revoked.</p>
+      </PageContainer>
+    );
+  }
+
+  if (list === undefined) {
+    return (
+      <PageContainer>
+        <PageTitle>Loading share</PageTitle>
+        <p className="text-sm text-text-2">Opening shared list…</p>
+      </PageContainer>
+    );
+  }
+
   return (
     <PageContainer className="flex flex-col gap-4">
-      <PageTitle>{snapshot.name}</PageTitle>
+      <PageTitle>{list.name}</PageTitle>
       <p className="text-sm text-text-2">Shared want list (read only)</p>
-      <SharedListItemsReadOnly list={snapshot} />
+      <SharedListItemsReadOnly list={list} />
     </PageContainer>
   );
 }

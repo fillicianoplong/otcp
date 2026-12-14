@@ -9,7 +9,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 import sampleDevDataset from '../../public/data/datasets/sample-dev.json';
 import { OTCP_DATASET_SCHEMA_VERSION_LEGACY } from '../shared/schema/constants.ts';
-import { CardCatalogProvider } from '../catalog/CardCatalogProvider.tsx';
+import { AppDataProviders } from '../testProviders/AppDataProviders.tsx';
 import { CATALOG_GRID_PAGE_SIZE } from '../catalog/gridPaging.ts';
 import { clearCardCatalogCache } from '../catalog/loadCatalog.ts';
 import { SEARCH_SCROLL_STATE_KEY } from '../catalog/searchScrollRestore.ts';
@@ -68,9 +68,9 @@ function renderSearchFlowWithRouter(initialEntries: InitialEntry[], initialIndex
     [
       {
         element: (
-          <CardCatalogProvider>
+          <AppDataProviders>
             <Outlet />
-          </CardCatalogProvider>
+          </AppDataProviders>
         ),
         children: [
           { path: '/search', element: <SearchPage /> },

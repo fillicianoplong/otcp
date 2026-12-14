@@ -1,9 +1,7 @@
 import { useState } from 'react';
 
-import {
-  addOrIncrementCollectionItem,
-  defaultPrintingFromCard,
-} from '../collectionStore/index.ts';
+import { useCollectionData } from './CollectionDataContext.tsx';
+import { defaultPrintingFromCard } from '../collectionStore/index.ts';
 import type { YugiohCard } from '../shared/schema/card.ts';
 import { Button } from '../ui/Button.tsx';
 
@@ -19,6 +17,7 @@ export function AddToCollectionButton({
   label?: string;
 }) {
   const [message, setMessage] = useState<string | null>(null);
+  const { addOrIncrement } = useCollectionData();
 
   return (
     <div className="flex flex-wrap items-center gap-2">
@@ -26,13 +25,14 @@ export function AddToCollectionButton({
         type="button"
         onClick={() => {
           const printing = setCode && rarity ? { setCode, rarity } : defaultPrintingFromCard(card);
-          addOrIncrementCollectionItem({
+          void addOrIncrement({
             cardId: card.id,
             setCode: printing.setCode,
             rarity: printing.rarity,
             quantity: 1,
+          }).then(() => {
+            setMessage(`Added one ${card.name} to your collection.`);
           });
-          setMessage(`Added one ${card.name} to your collection.`);
         }}
       >
         {label}

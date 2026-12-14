@@ -1,10 +1,11 @@
 import { Navigate, useParams } from 'react-router';
-import { useEffect, useMemo, useState } from 'react';
+import { useCallback, useEffect, useMemo, useState, useSyncExternalStore } from 'react';
 
 import { CardFinder } from '../cardFinder/CardFinder.tsx';
 import { LIBRARY_GRID_COLUMNS, LIBRARY_SHEET_COLUMNS } from '../cardFinder/libraryGrid.ts';
 import { emptyFilterState, type FilterState } from '../catalog/filterEngine.ts';
 import { useCardCatalog } from '../catalog/useCardCatalog.ts';
+import { useCollectionData } from '../collection/CollectionDataContext.tsx';
 import { defaultPrintingFromCard } from '../collectionStore/index.ts';
 import {
   CARD_FINDER_PANEL_WIDTH_CSS,
@@ -19,14 +20,26 @@ import { ListShareControls } from '../list/ListShareControls.tsx';
 import { exportCardLookupFromCatalog } from '../exportCodec/deckListsFromDraft.ts';
 import { ValueSummaryBar } from '../valueSummary/ValueSummaryBar.tsx';
 import { valueLinesFromWantListItems } from '../valueSummary/wantListValueLines.ts';
+import { useAuth } from '../shared/auth';
+import { checkOffWantListItem } from '../wantListStore/checkOff.ts';
 import {
   addOrIncrementWantListItem,
   getGuestWantList,
   removeOneWantListCardCopy,
+  removeWantListItem,
   renameGuestWantList,
   subscribeGuestWantLists,
   wantListQuantityForCard,
 } from '../wantListStore/index.ts';
+import {
+  addOrIncrementSavedWantListItem,
+  checkOffSavedWantListItem,
+  loadSavedWantList,
+  removeOneSavedWantListCardCopy,
+  removeSavedWantListItem,
+  renameSavedWantList,
+} from '../wantListStore/savedWantListStore.ts';
+import type { GuestWantList } from '../wantListStore/types.ts';
 import type { YugiohCard } from '../shared/schema/card.ts';
 import { Button } from '../ui/Button.tsx';
 import { Input } from '../ui/Input.tsx';
@@ -45,21 +58,57 @@ export function ListEditorPage() {
   const { listId } = useParams();
   const desktop = useMinViewportWidth(DECK_EDITOR_SPLIT_MIN_PX);
   const { state: catalogState } = useCardCatalog();
+  const { session } = useAuth();
+  const signedIn = Boolean(session);
+  const { refresh: refreshCollection } = useCollectionData();
   const [formatId, setFormatId] = useState<FormatId>(() => defaultListFormatId());
-  const [list, setList] = useState(() => (listId ? getGuestWantList(listId) : null));
-  const [nameDraft, setNameDraft] = useState(list?.name ?? '');
+  const [savedList, setSavedList] = useState<GuestWantList | null>(null);
+  const [savedLoading, setSavedLoading] = useState(false);
+  const [nameDraft, setNameDraft] = useState('');
   const [query, setQuery] = useState('');
   const [filterState, setFilterState] = useState<FilterState>(() => emptyFilterState());
   const [libraryOpen, setLibraryOpen] = useState(false);
 
-  useEffect(() => {
-    if (!listId) return undefined;
-    return subscribeGuestWantLists(() => {
-      const next = getGuestWantList(listId);
-      setList(next);
-      if (next) setNameDraft(next.name);
-    });
+  const reloadSaved = useCallback(async () => {
+    if (!listId) return;
+    setSavedLoading(true);
+    const result = await loadSavedWantList(listId);
+    if (result.ok) {
+      setSavedList(result.list);
+      setNameDraft(result.list.name);
+    } else {
+      setSavedList(null);
+    }
+    setSavedLoading(false);
   }, [listId]);
+
+  useEffect(() => {
+    if (!signedIn || !listId) return;
+    queueMicrotask(() => {
+      void reloadSaved();
+    });
+  }, [listId, reloadSaved, signedIn]);
+
+  const guestList = useSyncExternalStore(
+    (onStoreChange) => {
+      if (signedIn || !listId) return () => {};
+      return subscribeGuestWantLists(onStoreChange);
+    },
+    () => {
+      if (signedIn || !listId) return null;
+      return getGuestWantList(listId);
+    },
+    () => null,
+  );
+
+  const liveList = signedIn ? savedList : guestList;
+
+  useEffect(() => {
+    if (!liveList) return;
+    queueMicrotask(() => {
+      setNameDraft(liveList.name);
+    });
+  }, [liveList]);
 
   const setIndex = catalogState.status === 'ready' ? catalogState.setIndex : undefined;
   const exportLookup = useMemo(
@@ -72,7 +121,6 @@ export function ListEditorPage() {
     return new Map(catalogState.cards.map((card) => [card.id, card] as const));
   }, [catalogState]);
 
-  const liveList = listId ? getGuestWantList(listId) : null;
   const valueLines = useMemo(
     () => (liveList ? valueLinesFromWantListItems(liveList.items, catalogById) : []),
     [liveList, catalogById],
@@ -81,18 +129,43 @@ export function ListEditorPage() {
     null,
   );
 
-  if (!listId || !liveList) {
+  if (!listId) {
+    return <Navigate to="/lists" replace />;
+  }
+
+  if (signedIn ? savedLoading && !liveList : !liveList) {
+    return (
+      <PageContainer>
+        <PageTitle>Loading list</PageTitle>
+        <p className="text-sm text-text-2">Loading want list…</p>
+      </PageContainer>
+    );
+  }
+
+  if (!liveList) {
     return <Navigate to="/lists" replace />;
   }
 
   const commitName = () => {
     const trimmed = nameDraft.trim();
     if (!trimmed || trimmed === liveList.name) return;
+    if (signedIn) {
+      void renameSavedWantList(listId, trimmed).then(() => reloadSaved());
+      return;
+    }
     renameGuestWantList(listId, trimmed);
   };
 
   const handleAdd = (card: YugiohCard) => {
     const printing = defaultPrintingFromCard(card);
+    if (signedIn) {
+      void addOrIncrementSavedWantListItem(listId, {
+        cardId: card.id,
+        setCode: printing.setCode,
+        rarity: printing.rarity,
+      }).then(() => reloadSaved());
+      return;
+    }
     addOrIncrementWantListItem(listId, {
       cardId: card.id,
       setCode: printing.setCode,
@@ -101,7 +174,43 @@ export function ListEditorPage() {
   };
 
   const handleRemove = (card: YugiohCard) => {
+    if (signedIn) {
+      void removeOneSavedWantListCardCopy(listId, card.id).then(() => reloadSaved());
+      return;
+    }
     removeOneWantListCardCopy(listId, card.id);
+  };
+
+  const handleRemoveItem = (itemId: string) => {
+    if (signedIn) {
+      void removeSavedWantListItem(listId, itemId).then(() => reloadSaved());
+      return;
+    }
+    removeWantListItem(listId, itemId);
+  };
+
+  const handleCheckOff = async (itemId: string, options: { addToCollection: boolean; copyPurchasePrice: boolean }) => {
+    if (signedIn) {
+      const result = await checkOffSavedWantListItem({
+        listId,
+        itemId,
+        addToCollection: options.addToCollection,
+        copyPurchasePrice: options.copyPurchasePrice,
+      });
+      if (result.ok) {
+        await reloadSaved();
+        if (options.addToCollection) {
+          await refreshCollection();
+        }
+      }
+      return;
+    }
+    checkOffWantListItem({
+      listId,
+      itemId,
+      addToCollection: options.addToCollection,
+      copyPurchasePrice: options.copyPurchasePrice,
+    });
   };
 
   const finder = (
@@ -176,7 +285,11 @@ export function ListEditorPage() {
         }
       >
         {desktop ? <div className="rounded-md border border-border bg-surface p-3">{finder}</div> : null}
-        <ListItemsTable listId={listId} />
+        <ListItemsTable
+          list={liveList}
+          onRemoveItem={handleRemoveItem}
+          onCheckOff={handleCheckOff}
+        />
       </div>
       {!desktop && libraryOpen ? (
         <div
