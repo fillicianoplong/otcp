@@ -67,11 +67,16 @@ test.describe('Table column pickers', () => {
   });
 
   test('Lists and Collection tables have a column picker', async ({ page }) => {
+    await page.setViewportSize({ width: 1280, height: 900 });
     await page.goto('/otcp/lists');
+    await page.getByRole('button', { name: 'New list' }).click();
+    await expect(page).toHaveURL(/\/lists\/edit\//);
     await expect(page.getByRole('columnheader', { name: 'Qty' })).toBeVisible();
     await hideColumn(page, 'Qty');
     await expect(page.getByRole('columnheader', { name: 'Qty' })).toHaveCount(0);
-    await expect(page.getByText('No lists yet.')).toBeVisible();
+    await expect(
+      page.getByText('No cards on this list yet. Add cards from search on the left.'),
+    ).toBeVisible();
 
     await page.goto('/otcp/collection');
     await expect(page.getByRole('columnheader', { name: 'Condition' })).toBeVisible();

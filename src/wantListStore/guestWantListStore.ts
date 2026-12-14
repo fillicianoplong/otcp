@@ -78,6 +78,11 @@ function writeEnvelope(envelope: Envelope): void {
 }
 
 const listeners = new Set<() => void>();
+let cachedLists: GuestWantList[] | null = null;
+
+function invalidateListsCache(): void {
+  cachedLists = null;
+}
 
 export function subscribeGuestWantLists(listener: () => void): () => void {
   listeners.add(listener);
@@ -85,17 +90,26 @@ export function subscribeGuestWantLists(listener: () => void): () => void {
 }
 
 function notify(): void {
+  invalidateListsCache();
   for (const listener of listeners) {
     listener();
   }
 }
 
+function sortedLists(lists: GuestWantList[]): GuestWantList[] {
+  return [...lists].sort((a, b) => b.updatedAt.localeCompare(a.updatedAt));
+}
+
 export function listGuestWantLists(): GuestWantList[] {
-  return [...readEnvelope().lists].sort((a, b) => b.updatedAt.localeCompare(a.updatedAt));
+  if (cachedLists) {
+    return cachedLists;
+  }
+  cachedLists = sortedLists(readEnvelope().lists);
+  return cachedLists;
 }
 
 export function getGuestWantList(id: string): GuestWantList | null {
-  return readEnvelope().lists.find((list) => list.id === id) ?? null;
+  return listGuestWantLists().find((list) => list.id === id) ?? null;
 }
 
 export function createGuestWantList(name = 'Untitled list'): GuestWantList {

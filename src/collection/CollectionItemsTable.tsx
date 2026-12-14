@@ -100,7 +100,11 @@ function CollectionCompactRow({ item, card }: { item: CollectionItem; card: Yugi
 
 export function CollectionItemsTable() {
   const catalog = useCardCatalog();
-  const items = useSyncExternalStore(subscribeCollection, getCollectionSnapshot, () => []);
+  const items = useSyncExternalStore(
+    subscribeCollection,
+    getCollectionSnapshot,
+    getCollectionSnapshot,
+  );
   const { visibility, order, setVisibility, setOrder } = useTableColumnSetup(
     'collection',
     COLLECTION_COLUMNS,

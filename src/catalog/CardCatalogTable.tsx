@@ -9,6 +9,7 @@ import {
   isFormatBanContextActive,
   resolveCardBanForFormat,
 } from './formatBanContext.ts';
+import { SearchAddToCollection } from '../collection/SearchAddToCollection.tsx';
 import { buildSearchCardDetailPath } from './searchCardLinks.ts';
 import { cardDetailLinkStateFromSearch, type CardDetailLinkState } from './searchNavigation.ts';
 import {
@@ -282,6 +283,7 @@ export function CardCatalogTable({
                         <div className="flex min-w-0 items-center gap-2">
                           <TableRowThumbnail card={card} />
                           <span className="truncate font-medium text-heading">{card.name}</span>
+                          <SearchAddToCollection card={card} />
                         </div>
                       </td>
                     );

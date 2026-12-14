@@ -65,6 +65,11 @@ function writeEnvelope(envelope: Envelope): void {
 }
 
 const listeners = new Set<() => void>();
+let cachedList: CollectionItem[] | null = null;
+
+function invalidateListCache(): void {
+  cachedList = null;
+}
 
 export function subscribeGuestCollection(listener: () => void): () => void {
   listeners.add(listener);
@@ -72,13 +77,18 @@ export function subscribeGuestCollection(listener: () => void): () => void {
 }
 
 function notify(): void {
+  invalidateListCache();
   for (const listener of listeners) {
     listener();
   }
 }
 
 export function listGuestCollectionItems(): CollectionItem[] {
-  return [...readEnvelope().items];
+  if (cachedList) {
+    return cachedList;
+  }
+  cachedList = [...readEnvelope().items];
+  return cachedList;
 }
 
 export function ownedCountForCard(cardId: number): number {
