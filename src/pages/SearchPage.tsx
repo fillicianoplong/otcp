@@ -28,6 +28,7 @@ import {
 } from '../format/formatPreference.ts';
 import type { FormatId } from '../format/formatCatalog.ts';
 import { countListedFilters } from '../catalog/activeFilterCount.ts';
+import { FilterPresetControls } from '../catalog/FilterPresetControls.tsx';
 import { FacetFilterPanel, PhoneFiltersSheet } from '../catalog/FacetFilterPanel.tsx';
 import { FilterChips } from '../catalog/FilterChips.tsx';
 import { CatalogSortSelect } from '../catalog/CatalogSortSelect.tsx';
@@ -494,17 +495,33 @@ export function SearchPage() {
       <div className="flex flex-col gap-4 lg:flex-row lg:items-start lg:gap-8">
         {catalogDerived ? (
           <aside aria-label="Filter sidebar" className="hidden w-72 shrink-0 lg:block">
-            <FacetFilterPanel
-              filterState={filterState}
-              groupCounts={facetGroupCounts}
-              catalogFieldIds={catalogFieldIds}
-              onChange={commitFilterState}
-              setIndex={catalogSetIndex}
-              activeFormatId={activeFormatId}
-              onFormatChange={setActiveFormat}
-              gameId={activeGameId}
-              onGameChange={setActiveGame}
-            />
+            <div className="flex flex-col gap-4">
+              <FacetFilterPanel
+                filterState={filterState}
+                groupCounts={facetGroupCounts}
+                catalogFieldIds={catalogFieldIds}
+                onChange={commitFilterState}
+                setIndex={catalogSetIndex}
+                activeFormatId={activeFormatId}
+                onFormatChange={setActiveFormat}
+                gameId={activeGameId}
+                onGameChange={setActiveGame}
+              />
+              <FilterPresetControls
+                gameId={activeGameId}
+                formatId={activeFormatId}
+                filterState={filterState}
+                onApplyPreset={(preset) => {
+                  if (preset.gameId !== activeGameId) {
+                    setActiveGame(preset.gameId);
+                  }
+                  if (preset.formatId !== activeFormatId) {
+                    setActiveFormat(preset.formatId);
+                  }
+                  commitFilterState(preset.filterState);
+                }}
+              />
+            </div>
           </aside>
         ) : null}
 
