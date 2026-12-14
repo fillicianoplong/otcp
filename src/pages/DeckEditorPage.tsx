@@ -12,6 +12,7 @@ import { DeckAddToCollectionButton } from '../deckEditor/DeckAddToCollectionButt
 import { useCollectionData } from '../collection/CollectionDataContext.tsx';
 import { deckMissingEntries, ownedMissingCaption } from '../deckEditor/deckOwnedMissing.ts';
 import { DeckExportMenu } from '../deckEditor/DeckExportMenu.tsx';
+import { DeckShareControls } from '../deckEditor/DeckShareControls.tsx';
 import { DeckYdkImport } from '../deckEditor/DeckYdkImport.tsx';
 import { DeckZoneList } from '../deckEditor/DeckZoneList.tsx';
 import {
@@ -656,6 +657,7 @@ export function DeckEditorPage() {
                     />
                   </>
                 ) : null}
+                <DeckShareControls draftId={draft.id} />
                 <CardFinderViewToggle
                   value={zoneView}
                   onChange={chooseZoneView}

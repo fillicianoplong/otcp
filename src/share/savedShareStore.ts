@@ -46,6 +46,29 @@ export async function createSavedWantListShareLink(
   }
 }
 
+export async function createSavedDeckShareLink(
+  deckId: string,
+  clientOverride?: SupabaseClient | null,
+): Promise<DeckStoreResult<{ token: string; urlPath: string }>> {
+  const client = resolveClient(clientOverride);
+  if (!client) return unauthorized();
+
+  try {
+    const { data, error } = await client.rpc('create_share_link', {
+      p_target_kind: 'deck',
+      p_target_id: deckId,
+    });
+
+    if (error || typeof data !== 'string' || data.length < 32) {
+      return storeError(error?.message || 'Could not create share link.');
+    }
+
+    return { ok: true, token: data, urlPath: `/share/${data}` };
+  } catch {
+    return storeError('Could not create share link.');
+  }
+}
+
 export async function revokeSavedShareLink(
   token: string,
   clientOverride?: SupabaseClient | null,
