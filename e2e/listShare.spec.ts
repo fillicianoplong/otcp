@@ -64,4 +64,9 @@ test.describe('List share', () => {
     await expect(page.getByText('Shared want list (read only)')).toBeVisible();
     await expect(page.getByRole('link', { name: 'Dark Magician' })).toBeVisible();
   });
+
+  test('revoked share links stop working', async ({ page }) => {
+    await page.goto('/otcp/share/deadbeefdeadbeefdeadbeef');
+    await expect(page.getByRole('heading', { name: 'Share not found', level: 1 })).toBeVisible();
+  });
 });
