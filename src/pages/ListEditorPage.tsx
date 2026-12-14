@@ -1,5 +1,5 @@
 import { Navigate, useParams } from 'react-router';
-import { useEffect, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 
 import { CardFinder } from '../cardFinder/CardFinder.tsx';
 import { LIBRARY_GRID_COLUMNS, LIBRARY_SHEET_COLUMNS } from '../cardFinder/libraryGrid.ts';
@@ -13,7 +13,12 @@ import {
 import type { FormatId } from '../format/formatCatalog.ts';
 import { readFormatPreference, resolveFormatPreference } from '../format/formatPreference.ts';
 import { useMinViewportWidth } from '../hooks/useMinViewportWidth.ts';
+import { ListExportMenu } from '../list/ListExportMenu.tsx';
 import { ListItemsTable } from '../list/ListItemsTable.tsx';
+import { ListShareControls } from '../list/ListShareControls.tsx';
+import { exportCardLookupFromCatalog } from '../exportCodec/deckListsFromDraft.ts';
+import { ValueSummaryBar } from '../valueSummary/ValueSummaryBar.tsx';
+import { valueLinesFromWantListItems } from '../valueSummary/wantListValueLines.ts';
 import {
   addOrIncrementWantListItem,
   getGuestWantList,
@@ -57,8 +62,24 @@ export function ListEditorPage() {
   }, [listId]);
 
   const setIndex = catalogState.status === 'ready' ? catalogState.setIndex : undefined;
+  const exportLookup = useMemo(
+    () =>
+      catalogState.status === 'ready' ? exportCardLookupFromCatalog(catalogState.cards) : null,
+    [catalogState],
+  );
+  const catalogById = useMemo(() => {
+    if (catalogState.status !== 'ready') return new Map<number, YugiohCard>();
+    return new Map(catalogState.cards.map((card) => [card.id, card] as const));
+  }, [catalogState]);
 
   const liveList = listId ? getGuestWantList(listId) : null;
+  const valueLines = useMemo(
+    () => (liveList ? valueLinesFromWantListItems(liveList.items, catalogById) : []),
+    [liveList, catalogById],
+  );
+  const [statusMessage, setStatusMessage] = useState<{ tone: 'ok' | 'refuse'; text: string } | null>(
+    null,
+  );
 
   if (!listId || !liveList) {
     return <Navigate to="/lists" replace />;
@@ -122,10 +143,29 @@ export function ListEditorPage() {
           />
         </PageTitle>
       </form>
-      {!desktop ? (
-        <Button type="button" variant="primary" onClick={() => setLibraryOpen(true)}>
-          Add cards
-        </Button>
+      <div className="flex flex-wrap items-center gap-3">
+        {!desktop ? (
+          <Button type="button" variant="primary" onClick={() => setLibraryOpen(true)}>
+            Add cards
+          </Button>
+        ) : null}
+        {exportLookup && liveList ? (
+          <ListExportMenu
+            items={liveList.items}
+            lookup={exportLookup}
+            onStatus={(text, tone) => setStatusMessage({ text, tone })}
+          />
+        ) : null}
+        <ListShareControls listId={listId} />
+      </div>
+      <ValueSummaryBar lines={valueLines} label="List value summary" />
+      {statusMessage ? (
+        <p
+          className="text-sm text-heading"
+          role={statusMessage.tone === 'refuse' ? 'alert' : 'status'}
+        >
+          {statusMessage.text}
+        </p>
       ) : null}
       <div
         className={desktop ? 'grid items-start gap-4' : 'flex flex-col gap-4'}
