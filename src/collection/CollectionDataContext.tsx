@@ -14,11 +14,17 @@ import {
   listGuestCollectionItems,
   ownedCountForCard as guestOwnedCountForCard,
   subscribeGuestCollection,
+  updateGuestCollectionItem,
 } from '../collectionStore/guestCollectionStore.ts';
-import type { CollectionItem, CollectionItemInput } from '../collectionStore/types.ts';
+import type {
+  CollectionItem,
+  CollectionItemInput,
+  CollectionItemUpdate,
+} from '../collectionStore/types.ts';
 import {
   addOrIncrementSavedCollectionItem,
   listSavedCollectionItems,
+  updateSavedCollectionItem,
 } from '../collectionStore/savedCollectionStore.ts';
 
 type CollectionDataContextValue = {
@@ -26,6 +32,7 @@ type CollectionDataContextValue = {
   loading: boolean;
   refresh: () => Promise<void>;
   addOrIncrement: (input: CollectionItemInput) => Promise<void>;
+  updateItem: (id: string, patch: CollectionItemUpdate) => Promise<void>;
   ownedCountForCard: (cardId: number) => number;
 };
 
@@ -87,6 +94,20 @@ export function CollectionDataProvider({ children }: { children: ReactNode }) {
     [refresh, signedIn],
   );
 
+  const updateItem = useCallback(
+    async (id: string, patch: CollectionItemUpdate) => {
+      if (signedIn) {
+        const result = await updateSavedCollectionItem(id, patch);
+        if (result.ok) {
+          await refresh();
+        }
+        return;
+      }
+      updateGuestCollectionItem(id, patch);
+    },
+    [refresh, signedIn],
+  );
+
   const ownedCountForCard = useCallback(
     (cardId: number) => {
       if (signedIn) {
@@ -105,9 +126,10 @@ export function CollectionDataProvider({ children }: { children: ReactNode }) {
       loading: authLoading || (signedIn && remoteLoading),
       refresh,
       addOrIncrement,
+      updateItem,
       ownedCountForCard,
     }),
-    [addOrIncrement, authLoading, items, ownedCountForCard, refresh, remoteLoading, signedIn],
+    [addOrIncrement, authLoading, items, ownedCountForCard, refresh, remoteLoading, signedIn, updateItem],
   );
 
   return (

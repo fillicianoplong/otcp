@@ -1,4 +1,4 @@
-import { useMemo } from 'react';
+import { useMemo, type ReactNode } from 'react';
 import { Link } from 'react-router';
 
 import { CatalogArtImage } from '../catalog/CatalogArtImage.tsx';
@@ -9,7 +9,7 @@ import {
   collectionConditionLabel,
   collectionMarketCell,
 } from '../collection/collectionRowCells.ts';
-import { formatStorePrice } from '../prices/formatPrice.ts';
+import { EditableUsdCell } from '../dataTable/EditableUsdCell.tsx';
 import type { YugiohCard } from '../shared/schema/card.ts';
 import { CheckOffListItemButton } from './CheckOffListItemButton.tsx';
 import { Button } from '../ui/Button.tsx';
@@ -38,7 +38,8 @@ function cellForColumn(
   columnId: string,
   item: WantListItem,
   card: YugiohCard | undefined,
-): string {
+  onPurchasePriceChange: (itemId: string, value: number | null) => void,
+): ReactNode {
   switch (columnId) {
     case 'name':
       return card?.name ?? `Card #${item.cardId}`;
@@ -51,7 +52,13 @@ function cellForColumn(
     case 'condition':
       return collectionConditionLabel(item.condition);
     case 'purchase':
-      return formatStorePrice(item.purchasePrice ?? undefined, 'USD');
+      return (
+        <EditableUsdCell
+          value={item.purchasePrice}
+          label="Purchase price"
+          onCommit={(value) => onPurchasePriceChange(item.id, value)}
+        />
+      );
     case 'market':
       return collectionMarketCell(card);
     case 'note':
@@ -64,13 +71,22 @@ function cellForColumn(
 type ListItemsTableProps = {
   list: GuestWantList;
   onRemoveItem: (itemId: string) => void;
+  onUpdateItem: (itemId: string, patch: { purchasePrice?: number | null }) => void | Promise<void>;
   onCheckOff: (
     itemId: string,
     options: { addToCollection: boolean; copyPurchasePrice: boolean },
   ) => void | Promise<void>;
 };
 
-export function ListItemsTable({ list, onRemoveItem, onCheckOff }: ListItemsTableProps) {
+export function ListItemsTable({
+  list,
+  onRemoveItem,
+  onUpdateItem,
+  onCheckOff,
+}: ListItemsTableProps) {
+  const onPurchasePriceChange = (itemId: string, value: number | null) => {
+    void onUpdateItem(itemId, { purchasePrice: value });
+  };
   const catalog = useCardCatalog();
   const items = useMemo(
     () => list.items.filter((item) => !item.acquiredAt),
@@ -207,7 +223,7 @@ export function ListItemsTable({ list, onRemoveItem, onCheckOff }: ListItemsTabl
                           {card.name}
                         </Link>
                       ) : (
-                        cellForColumn(column.id, item, card)
+                        cellForColumn(column.id, item, card, onPurchasePriceChange)
                       )}
                     </td>
                   ))}

@@ -38,7 +38,9 @@ import {
   removeOneSavedWantListCardCopy,
   removeSavedWantListItem,
   renameSavedWantList,
+  updateSavedWantListItem,
 } from '../wantListStore/savedWantListStore.ts';
+import { updateWantListItem } from '../wantListStore/guestWantListStore.ts';
 import type { GuestWantList } from '../wantListStore/types.ts';
 import type { YugiohCard } from '../shared/schema/card.ts';
 import { Button } from '../ui/Button.tsx';
@@ -181,6 +183,18 @@ export function ListEditorPage() {
     removeOneWantListCardCopy(listId, card.id);
   };
 
+  const handleUpdateItem = async (
+    itemId: string,
+    patch: { purchasePrice?: number | null },
+  ) => {
+    if (signedIn) {
+      await updateSavedWantListItem(listId, itemId, patch);
+      await reloadSaved();
+      return;
+    }
+    updateWantListItem(listId, itemId, patch);
+  };
+
   const handleRemoveItem = (itemId: string) => {
     if (signedIn) {
       void removeSavedWantListItem(listId, itemId).then(() => reloadSaved());
@@ -288,6 +302,7 @@ export function ListEditorPage() {
         <ListItemsTable
           list={liveList}
           onRemoveItem={handleRemoveItem}
+          onUpdateItem={handleUpdateItem}
           onCheckOff={handleCheckOff}
         />
       </div>

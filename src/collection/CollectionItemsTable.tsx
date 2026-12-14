@@ -1,4 +1,4 @@
-import { useMemo } from 'react';
+import { useMemo, type ReactNode } from 'react';
 import { Link } from 'react-router';
 
 import { CatalogArtImage } from '../catalog/CatalogArtImage.tsx';
@@ -17,11 +17,8 @@ import {
 } from '../ui/classes.ts';
 import { orderedVisibleTableColumns, type TableColumn } from '../ui/tableColumns.ts';
 import { useTableColumnSetup } from '../ui/useTableColumnVisibility.ts';
-import {
-  collectionConditionLabel,
-  collectionMarketCell,
-  collectionPurchaseCell,
-} from './collectionRowCells.ts';
+import { EditableUsdCell } from '../dataTable/EditableUsdCell.tsx';
+import { collectionConditionLabel, collectionMarketCell } from './collectionRowCells.ts';
 import { ListRowCompactIcons } from '../catalog/ListRowCompactIcons.tsx';
 
 const COLLECTION_COLUMNS: readonly TableColumn[] = [
@@ -38,7 +35,8 @@ function cellForColumn(
   columnId: string,
   item: CollectionItem,
   card: YugiohCard | undefined,
-): string {
+  onPurchasePriceChange: (itemId: string, value: number | null) => void,
+): ReactNode {
   switch (columnId) {
     case 'name':
       return card?.name ?? `Card #${item.cardId}`;
@@ -51,7 +49,13 @@ function cellForColumn(
     case 'condition':
       return collectionConditionLabel(item.condition);
     case 'purchase':
-      return collectionPurchaseCell(item);
+      return (
+        <EditableUsdCell
+          value={item.purchasePrice}
+          label="Purchase price"
+          onCommit={(value) => onPurchasePriceChange(item.id, value)}
+        />
+      );
     case 'market':
       return collectionMarketCell(card);
     default:
@@ -89,7 +93,10 @@ function CollectionCompactRow({ item, card }: { item: CollectionItem; card: Yugi
 
 export function CollectionItemsTable() {
   const catalog = useCardCatalog();
-  const { items } = useCollectionData();
+  const { items, updateItem } = useCollectionData();
+  const onPurchasePriceChange = (itemId: string, value: number | null) => {
+    void updateItem(itemId, { purchasePrice: value });
+  };
   const { visibility, order, setVisibility, setOrder } = useTableColumnSetup(
     'collection',
     COLLECTION_COLUMNS,
@@ -176,7 +183,7 @@ export function CollectionItemsTable() {
                           {card.name}
                         </Link>
                       ) : (
-                        cellForColumn(column.id, item, card)
+                        cellForColumn(column.id, item, card, onPurchasePriceChange)
                       )}
                     </td>
                   ))}
