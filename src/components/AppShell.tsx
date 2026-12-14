@@ -102,7 +102,7 @@ export function AppShell() {
         ) : null}
       </header>
 
-      <main id="main-content" className={`${APP_SHELL_CONTENT_CLASS} flex-1 py-4`}>
+      <main id="main-content" tabIndex={-1} className={`${APP_SHELL_CONTENT_CLASS} flex-1 py-4`}>
         <ProfileViewPreferenceProvider>
           <Outlet />
         </ProfileViewPreferenceProvider>
