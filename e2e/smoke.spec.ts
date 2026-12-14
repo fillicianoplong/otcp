@@ -47,10 +47,10 @@ test.describe('smoke', () => {
     await expect(page.getByRole('button', { name: 'Open menu' })).toBeHidden();
   });
 
-  test('about page shows About and notices sections', async ({ page }) => {
+  test('about page shows About and links to Notices', async ({ page }) => {
     await page.goto('/otcp/about');
     await expect(page.getByRole('heading', { level: 1, name: 'About' })).toBeVisible();
-    await expect(page.getByRole('heading', { level: 2, name: 'Notices' })).toBeVisible();
+    await expect(page.getByRole('link', { name: 'Notices' })).toBeVisible();
     await expect(
       page.getByRole('heading', { level: 2, name: 'Card data and images' }),
     ).toBeVisible();
@@ -62,10 +62,11 @@ test.describe('smoke', () => {
     await expect(page.getByRole('link', { name: 'About' })).toHaveAttribute('aria-current', 'page');
   });
 
-  test('legacy /notices URL redirects to About', async ({ page }) => {
+  test('notices page lists third-party licenses', async ({ page }) => {
     await page.goto('/otcp/notices');
-    await expect(page).toHaveURL(/\/otcp\/about$/);
-    await expect(page.getByRole('heading', { level: 1, name: 'About' })).toBeVisible();
+    await expect(page.getByRole('heading', { level: 1, name: 'Notices' })).toBeVisible();
+    await expect(page.getByRole('table', { name: 'Third-party licenses' })).toBeVisible();
+    await expect(page.getByRole('cell', { name: 'react' })).toBeVisible();
   });
 
   test('phone hamburger nav at 375px', async ({ page }) => {

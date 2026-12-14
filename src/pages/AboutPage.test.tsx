@@ -2,6 +2,7 @@
  * @vitest-environment jsdom
  */
 import { cleanup, render, screen, within } from '@testing-library/react';
+import { MemoryRouter } from 'react-router';
 import { afterEach, describe, expect, it } from 'vitest';
 
 import { AboutPage } from './AboutPage.tsx';
@@ -12,7 +13,11 @@ afterEach(() => {
 
 describe('AboutPage', () => {
   it('credits card data and images without placeholder text', () => {
-    render(<AboutPage />);
+    render(
+      <MemoryRouter>
+        <AboutPage />
+      </MemoryRouter>,
+    );
 
     expect(screen.queryByText('Attribution to be added')).toBeNull();
 
