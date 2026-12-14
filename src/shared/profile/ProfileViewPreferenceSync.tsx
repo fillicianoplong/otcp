@@ -7,6 +7,7 @@ import {
   loadAndApplyProfilePreferences,
   resetProfilePreferenceLoadGeneration,
 } from './profileViewPreferences.ts';
+import { configureTableColumnProfileSync } from './tableColumnProfileSync.ts';
 
 type ProfileViewPreferenceSyncProps = {
   onApplied: () => void;
@@ -22,6 +23,7 @@ export function ProfileViewPreferenceSync({ onApplied }: ProfileViewPreferenceSy
       userId,
       onApplied,
     });
+    configureTableColumnProfileSync(userId);
   }, [userId, onApplied]);
 
   useEffect(() => {

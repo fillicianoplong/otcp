@@ -12,12 +12,20 @@ import {
   type SearchTablePrefsSnapshot,
   writeSearchTablePrefsToLocalStorage,
 } from '../../catalog/catalogTablePrefsStorage.ts';
+import {
+  parseColumnConfigSetup,
+  parseColumnConfigSetupLoose,
+  writeColumnConfigSetup,
+  type ColumnConfigSetup,
+} from '../../dataTable/columnConfigStore.ts';
+import type { TableColumn } from '../../ui/tableColumns.ts';
 import { getSupabaseClient } from '../supabase/client.ts';
 
 export const PROFILE_PREFERENCE_SYNC_DEBOUNCE_MS = 400;
 
 export type ProfileTableColumnPrefs = {
   search?: SearchTablePrefsSnapshot;
+  tables?: Record<string, ColumnConfigSetup>;
 };
 
 export type ProfilePreferenceRow = {
@@ -39,7 +47,41 @@ function parseProfileTableColumnPrefs(raw: unknown): ProfileTableColumnPrefs | n
   if (record.search !== undefined && search === null) {
     return null;
   }
-  return search ? { search } : {};
+  let tables: Record<string, ColumnConfigSetup> | undefined;
+  if (record.tables !== undefined) {
+    if (!record.tables || typeof record.tables !== 'object' || Array.isArray(record.tables)) {
+      return null;
+    }
+    tables = {};
+    for (const [key, value] of Object.entries(record.tables as Record<string, unknown>)) {
+      const parsed = parseColumnConfigSetupLoose(value);
+      if (!parsed) return null;
+      tables[key] = parsed;
+    }
+  }
+  return {
+    ...(search ? { search } : {}),
+    ...(tables ? { tables } : {}),
+  };
+}
+
+/** Validates table configs against column definitions when applying from profile. */
+export function normalizeProfileTableSetups(
+  tables: Record<string, ColumnConfigSetup> | undefined,
+  columnDefsByKey: Record<string, readonly TableColumn[]>,
+): Record<string, ColumnConfigSetup> | undefined {
+  if (!tables) return undefined;
+  const normalized: Record<string, ColumnConfigSetup> = {};
+  for (const [key, setup] of Object.entries(tables)) {
+    const columns = columnDefsByKey[key];
+    if (!columns) {
+      normalized[key] = setup;
+      continue;
+    }
+    const reparsed = parseColumnConfigSetup(columns, setup);
+    if (reparsed) normalized[key] = reparsed;
+  }
+  return normalized;
 }
 
 export function readLocalCardViewPreference(): CatalogViewMode | null {
@@ -246,6 +288,12 @@ export async function loadAndApplyProfilePreferences(userId: string): Promise<vo
   }
   if (merged.tablePrefsToApply !== null) {
     applyLocalSearchTablePrefs(merged.tablePrefsToApply);
+    applied = true;
+  }
+  if (result.profile?.table_column_prefs?.tables) {
+    for (const [tableKey, setup] of Object.entries(result.profile.table_column_prefs.tables)) {
+      writeColumnConfigSetup(tableKey, setup);
+    }
     applied = true;
   }
 
