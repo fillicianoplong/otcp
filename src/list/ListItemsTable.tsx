@@ -115,10 +115,7 @@ export function ListItemsTable({
     void onUpdateItem(itemId, patch);
   };
   const catalog = useCardCatalog();
-  const items = useMemo(
-    () => list.items.filter((item) => !item.acquiredAt),
-    [list],
-  );
+  const items = useMemo(() => list.items.filter((item) => !item.acquiredAt), [list]);
   const { visibility, order, setVisibility, setOrder } = useTableColumnSetup(
     `list:${list.id}`,
     LIST_ITEM_COLUMNS,

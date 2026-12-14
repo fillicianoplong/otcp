@@ -33,7 +33,10 @@ export function NoticesTable() {
 
   return (
     <div className="min-w-0 overflow-x-auto rounded-md border border-border">
-      <table className="min-w-full border-collapse text-left text-sm text-text" aria-label="Third-party licenses">
+      <table
+        className="min-w-full border-collapse text-left text-sm text-text"
+        aria-label="Third-party licenses"
+      >
         <thead className="border-b border-border bg-surface-2 text-heading">
           <tr>
             {shownColumns.map((column) => (

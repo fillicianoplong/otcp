@@ -2,10 +2,7 @@ import { useMemo, useState } from 'react';
 
 import { useAuth } from '../shared/auth';
 import { createGuestListShare, revokeGuestListShare } from '../share/guestListShareStore.ts';
-import {
-  createSavedWantListShareLink,
-  revokeSavedShareLink,
-} from '../share/savedShareStore.ts';
+import { createSavedWantListShareLink, revokeSavedShareLink } from '../share/savedShareStore.ts';
 import { Button } from '../ui/Button.tsx';
 import { copyTextToClipboard } from '../exportCodec/copyText.ts';
 

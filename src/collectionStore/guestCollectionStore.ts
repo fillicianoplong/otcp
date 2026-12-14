@@ -92,8 +92,8 @@ export function listGuestCollectionItems(): CollectionItem[] {
 }
 
 export function ownedCountForCard(cardId: number): number {
-  return readEnvelope().items
-    .filter((item) => item.cardId === cardId)
+  return readEnvelope()
+    .items.filter((item) => item.cardId === cardId)
     .reduce((sum, item) => sum + item.quantity, 0);
 }
 

@@ -1,5 +1,4 @@
-const BASE64 =
-  'ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789+/';
+const BASE64 = 'ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789+/';
 
 export function uint8ToBase64(bytes: Uint8Array): string {
   let output = '';
@@ -7,8 +6,7 @@ export function uint8ToBase64(bytes: Uint8Array): string {
     const a = bytes[index] ?? 0;
     const b = bytes[index + 1];
     const c = bytes[index + 2];
-    const triple =
-      (a << 16) | ((b ?? 0) << 8) | (c ?? 0);
+    const triple = (a << 16) | ((b ?? 0) << 8) | (c ?? 0);
     output += BASE64[(triple >> 18) & 63]!;
     output += BASE64[(triple >> 12) & 63]!;
     output += b === undefined ? '=' : BASE64[(triple >> 6) & 63]!;
@@ -34,8 +32,7 @@ export function base64ToUint8(encoded: string): Uint8Array | null {
       return value === -1 ? -1 : value;
     });
     if (values.some((value) => value < 0)) return null;
-    const triple =
-      (values[0]! << 18) | (values[1]! << 12) | (values[2]! << 6) | values[3]!;
+    const triple = (values[0]! << 18) | (values[1]! << 12) | (values[2]! << 6) | values[3]!;
     bytes.push((triple >> 16) & 255);
     if (chunk[2] !== '=') bytes.push((triple >> 8) & 255);
     if (chunk[3] !== '=') bytes.push(triple & 255);

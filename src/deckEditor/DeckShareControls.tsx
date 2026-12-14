@@ -2,10 +2,7 @@ import { useMemo, useState } from 'react';
 
 import { useAuth } from '../shared/auth';
 import { createGuestDeckShare, revokeGuestDeckShare } from '../share/guestDeckShareStore.ts';
-import {
-  createSavedDeckShareLink,
-  revokeSavedShareLink,
-} from '../share/savedShareStore.ts';
+import { createSavedDeckShareLink, revokeSavedShareLink } from '../share/savedShareStore.ts';
 import { loadSavedDeck } from '../deckStore/savedDeckStore.ts';
 import { Button } from '../ui/Button.tsx';
 import { copyTextToClipboard } from '../exportCodec/copyText.ts';

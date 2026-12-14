@@ -92,7 +92,10 @@ describe('export codec', () => {
     const decoded = decodeYdke(url);
     expect(decoded.ok).toBe(true);
     if (!decoded.ok) return;
-    const roundTrip = importYdk(encodeYdk({ ...SAMPLE_LISTS, main: decoded.main, extra: decoded.extra, side: decoded.side }), lookup);
+    const roundTrip = importYdk(
+      encodeYdk({ ...SAMPLE_LISTS, main: decoded.main, extra: decoded.extra, side: decoded.side }),
+      lookup,
+    );
     expect(roundTrip.ok).toBe(true);
     if (!roundTrip.ok) return;
     expect(roundTrip.lists.main).toEqual(SAMPLE_LISTS.main);

@@ -129,12 +129,19 @@ export function CollectionDataProvider({ children }: { children: ReactNode }) {
       updateItem,
       ownedCountForCard,
     }),
-    [addOrIncrement, authLoading, items, ownedCountForCard, refresh, remoteLoading, signedIn, updateItem],
+    [
+      addOrIncrement,
+      authLoading,
+      items,
+      ownedCountForCard,
+      refresh,
+      remoteLoading,
+      signedIn,
+      updateItem,
+    ],
   );
 
-  return (
-    <CollectionDataContext.Provider value={value}>{children}</CollectionDataContext.Provider>
-  );
+  return <CollectionDataContext.Provider value={value}>{children}</CollectionDataContext.Provider>;
 }
 
 export function useCollectionData(): CollectionDataContextValue {

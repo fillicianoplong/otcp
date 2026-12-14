@@ -3,9 +3,7 @@ import type { GuestDeckDraft } from '../deckStore/types.ts';
 
 function parseCardIds(raw: unknown): number[] {
   if (!Array.isArray(raw)) return [];
-  return raw
-    .map((entry) => Number(entry))
-    .filter((id) => Number.isFinite(id) && id > 0);
+  return raw.map((entry) => Number(entry)).filter((id) => Number.isFinite(id) && id > 0);
 }
 
 export function sharedDeckFromOpenPayload(payload: Record<string, unknown>): GuestDeckDraft | null {
@@ -17,8 +15,7 @@ export function sharedDeckFromOpenPayload(payload: Record<string, unknown>): Gue
   if (!id || !name || !formatRaw || !isKnownFormatId(formatRaw)) {
     return null;
   }
-  const genesysCap =
-    payload.genesys_cap != null ? Number(payload.genesys_cap) : undefined;
+  const genesysCap = payload.genesys_cap != null ? Number(payload.genesys_cap) : undefined;
   return {
     id,
     name,

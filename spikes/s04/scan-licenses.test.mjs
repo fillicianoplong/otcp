@@ -180,11 +180,19 @@ test('the repo allowlist accepts the main lockfile', () => {
   const lock = JSON.parse(readFileSync(join(repoRoot, 'package-lock.json'), 'utf8'));
   const result = checkLock(lock, projectAllow, null);
   assert.equal(result.ok, true);
-  assert.equal(result.rows.length, 391);
+  assert.equal(result.rows.length, 400);
   assert.equal(result.rows.filter((row) => row.scope === 'runtime').length, 15);
   const mpl = result.rows.filter((row) => row.license === 'MPL-2.0');
-  assert.equal(mpl.length, 12);
-  assert.ok(mpl.every((row) => row.scope === 'dev' && row.name.startsWith('lightningcss')));
+  assert.equal(mpl.length, 14);
+  assert.ok(
+    mpl.every(
+      (row) =>
+        row.scope === 'dev' &&
+        (row.name.startsWith('lightningcss') ||
+          row.name === '@axe-core/playwright' ||
+          row.name === 'axe-core'),
+    ),
+  );
   const vite = result.rows.find((row) => row.name === 'vite');
   assert.equal(vite.version, '7.3.7');
   assert.equal(vite.relationship, 'direct');

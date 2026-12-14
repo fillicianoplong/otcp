@@ -29,7 +29,11 @@ describe('deck purchase price from collection', () => {
     expect(matched?.purchasePrice).toBe(4.5);
 
     const catalog = new Map([[42, sampleCard]]);
-    const lines = valueLinesFromDeckCardIds({ main: [42, 42], extra: [], side: [] }, catalog, items);
+    const lines = valueLinesFromDeckCardIds(
+      { main: [42, 42], extra: [], side: [] },
+      catalog,
+      items,
+    );
     expect(lines).toHaveLength(1);
     expect(lines[0]?.quantity).toBe(2);
     expect(lines[0]?.purchaseUnit).toBe(4.5);

@@ -7,7 +7,10 @@ export function CheckOffListItemButton({
 }: {
   cardName: string;
   hasPurchasePrice: boolean;
-  onCheckOff: (options: { addToCollection: boolean; copyPurchasePrice: boolean }) => void | Promise<void>;
+  onCheckOff: (options: {
+    addToCollection: boolean;
+    copyPurchasePrice: boolean;
+  }) => void | Promise<void>;
 }) {
   return (
     <Button

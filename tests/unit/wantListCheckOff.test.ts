@@ -3,7 +3,10 @@
  */
 import { afterEach, describe, expect, it } from 'vitest';
 
-import { listGuestCollectionItems, clearGuestCollectionStorage } from '../../src/collectionStore/index.ts';
+import {
+  listGuestCollectionItems,
+  clearGuestCollectionStorage,
+} from '../../src/collectionStore/index.ts';
 import {
   addOrIncrementWantListItem,
   clearGuestWantListsStorage,

@@ -100,7 +100,11 @@ export function writeColumnConfigSetup(tableKey: string, setup: ColumnConfigSetu
 export function parseColumnConfigSetupLoose(raw: unknown): ColumnConfigSetup | null {
   if (!raw || typeof raw !== 'object' || Array.isArray(raw)) return null;
   const record = raw as Record<string, unknown>;
-  if (!record.visibility || typeof record.visibility !== 'object' || Array.isArray(record.visibility)) {
+  if (
+    !record.visibility ||
+    typeof record.visibility !== 'object' ||
+    Array.isArray(record.visibility)
+  ) {
     return null;
   }
   const visibility: TableColumnVisibility = {};

@@ -112,9 +112,7 @@ export function readSearchTablePrefsFromLocalStorage(): SearchTablePrefsSnapshot
         })();
 
   if (legacy?.visibility) {
-    writeSearchColumnConfigSetup(
-      columnSetupFromCatalogVisibility(legacy.visibility, legacy.order),
-    );
+    writeSearchColumnConfigSetup(columnSetupFromCatalogVisibility(legacy.visibility, legacy.order));
   }
 
   const columnSetup = readSearchColumnConfigSetup();

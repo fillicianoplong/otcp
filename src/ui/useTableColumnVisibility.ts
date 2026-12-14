@@ -22,7 +22,10 @@ function legacyStorageKeyFor(tableId: string): string {
 
 export type TableColumnSetup = ColumnConfigSetup;
 
-function readLegacySetup(tableId: string, columns: readonly TableColumn[]): TableColumnSetup | null {
+function readLegacySetup(
+  tableId: string,
+  columns: readonly TableColumn[],
+): TableColumnSetup | null {
   const raw = readLocalStorageString(legacyStorageKeyFor(tableId));
   if (raw === null) return null;
   try {

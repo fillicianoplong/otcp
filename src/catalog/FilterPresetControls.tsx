@@ -52,9 +52,7 @@ export function FilterPresetControls({
   }, [reload]);
 
   if (!userId) {
-    return (
-      <p className="text-xs text-text-2">Sign in to save filter presets for this game.</p>
-    );
+    return <p className="text-xs text-text-2">Sign in to save filter presets for this game.</p>;
   }
 
   return (
@@ -101,14 +99,13 @@ export function FilterPresetControls({
       {presets.length > 0 ? (
         <ul className="divide-y divide-edge rounded-md border border-border">
           {presets.map((preset) => (
-            <li key={preset.id} className="flex flex-wrap items-center justify-between gap-2 px-3 py-2">
+            <li
+              key={preset.id}
+              className="flex flex-wrap items-center justify-between gap-2 px-3 py-2"
+            >
               <span className="text-sm text-heading">{preset.name}</span>
               <div className="flex gap-2">
-                <Button
-                  type="button"
-                  variant="secondary"
-                  onClick={() => onApplyPreset(preset)}
-                >
+                <Button type="button" variant="secondary" onClick={() => onApplyPreset(preset)}>
                   Apply
                 </Button>
                 <Button

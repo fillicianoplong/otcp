@@ -34,9 +34,7 @@ function rowToPreset(row: z.infer<typeof presetSchema>): SavedFilterPreset | nul
   };
 }
 
-export async function listSavedFilterPresets(
-  userId: string,
-): Promise<SavedFilterPreset[]> {
+export async function listSavedFilterPresets(userId: string): Promise<SavedFilterPreset[]> {
   const client = getSupabaseClient();
   if (!client) return [];
   const { data, error } = await client

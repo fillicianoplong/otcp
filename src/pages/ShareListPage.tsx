@@ -69,7 +69,9 @@ function resolveGuestShare(token: string): SharePayload {
 /** Read-only want list or deck opened from a share token (guest snapshot or Supabase link). */
 export function ShareListPage() {
   const { token } = useParams();
-  const [payload, setPayload] = useState<SharePayload>(() => (token ? resolveGuestShare(token) : null));
+  const [payload, setPayload] = useState<SharePayload>(() =>
+    token ? resolveGuestShare(token) : null,
+  );
 
   useEffect(() => {
     const meta = document.createElement('meta');

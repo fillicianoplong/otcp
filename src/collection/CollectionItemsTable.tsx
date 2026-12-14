@@ -87,15 +87,19 @@ function cellForColumn(
         />
       );
     case 'variants':
-      return (
-        <ItemVariantFlags item={item} onChange={(patch) => onPatch(item.id, patch)} />
-      );
+      return <ItemVariantFlags item={item} onChange={(patch) => onPatch(item.id, patch)} />;
     default:
       return '—';
   }
 }
 
-function CollectionCompactRow({ item, card }: { item: CollectionItem; card: YugiohCard | undefined }) {
+function CollectionCompactRow({
+  item,
+  card,
+}: {
+  item: CollectionItem;
+  card: YugiohCard | undefined;
+}) {
   const name = card?.name ?? `Card #${item.cardId}`;
   const detailPath = buildSearchCardDetailPath(item.cardId, {});
 
@@ -107,7 +111,12 @@ function CollectionCompactRow({ item, card }: { item: CollectionItem; card: Yugi
         aria-label={`${name}, quantity ${item.quantity}`}
       >
         {card ? (
-          <CatalogArtImage card={card} imageId={card.id} size="small" className="h-14 w-10 shrink-0" />
+          <CatalogArtImage
+            card={card}
+            imageId={card.id}
+            size="small"
+            className="h-14 w-10 shrink-0"
+          />
         ) : (
           <div className="h-14 w-10 shrink-0 rounded-sm bg-surface-2" aria-hidden />
         )}
@@ -162,10 +171,7 @@ export function CollectionItemsTable() {
             </thead>
             <tbody className={tableBodyClass}>
               <tr>
-                <td
-                  colSpan={Math.max(shown.length, 1)}
-                  className={`${tableCellClass} text-text-2`}
-                >
+                <td colSpan={Math.max(shown.length, 1)} className={`${tableCellClass} text-text-2`}>
                   Nothing in your collection yet.
                 </td>
               </tr>

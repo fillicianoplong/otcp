@@ -1,8 +1,4 @@
-import {
-  computeValueTotals,
-  formatValueTotals,
-  type ValueLine,
-} from './computeValueTotals.ts';
+import { computeValueTotals, formatValueTotals, type ValueLine } from './computeValueTotals.ts';
 
 export function ValueSummaryBar({ lines, label }: { lines: readonly ValueLine[]; label: string }) {
   const totals = computeValueTotals(lines);

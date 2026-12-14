@@ -45,12 +45,8 @@ test.describe('Deck YDK import and export', () => {
     });
 
     await expect(page.getByTestId('deck-editor-message')).toHaveText('Imported deck from YDK.');
-    await expect(
-      page.getByTestId('deck-zone-main').getByText('Dark Magician'),
-    ).toBeVisible();
-    await expect(
-      page.getByTestId('deck-zone-main').getByText('Monster Reborn'),
-    ).toBeVisible();
+    await expect(page.getByTestId('deck-zone-main').getByText('Dark Magician')).toBeVisible();
+    await expect(page.getByTestId('deck-zone-main').getByText('Monster Reborn')).toBeVisible();
 
     await page.getByRole('button', { name: 'Export' }).click();
     const [download] = await Promise.all([

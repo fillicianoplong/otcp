@@ -1,8 +1,5 @@
 export { ydkDownloadFilename } from './deckFileName.ts';
-export {
-  deckExportListsFromDraft,
-  exportCardLookupFromCatalog,
-} from './deckListsFromDraft.ts';
+export { deckExportListsFromDraft, exportCardLookupFromCatalog } from './deckListsFromDraft.ts';
 export { encodeMassEntry } from './massEntry.ts';
 export { encodePlainTextDeck } from './plainText.ts';
 export { wantListItemsToExportLists } from './wantListExport.ts';

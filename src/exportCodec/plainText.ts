@@ -1,11 +1,7 @@
 import type { DeckExportLists, ExportCardLookup } from './types.ts';
 import { aggregateDeckForNames } from './aggregate.ts';
 
-function sectionBlock(
-  title: string,
-  ids: number[],
-  lookup: ExportCardLookup,
-): string[] {
+function sectionBlock(title: string, ids: number[], lookup: ExportCardLookup): string[] {
   if (ids.length === 0) return [];
   const counts = new Map<number, number>();
   const order: number[] = [];
@@ -27,10 +23,7 @@ export function encodePlainTextDeck(lists: DeckExportLists, lookup: ExportCardLo
   const mainBlock = sectionBlock('Main', lists.main, lookup);
   const extraBlock = sectionBlock('Extra', lists.extra, lookup);
   const sideBlock = sectionBlock('Side', lists.side, lookup);
-  const skillBlock =
-    lists.skillId != null
-      ? sectionBlock('Skill', [lists.skillId], lookup)
-      : [];
+  const skillBlock = lists.skillId != null ? sectionBlock('Skill', [lists.skillId], lookup) : [];
 
   for (const block of [mainBlock, extraBlock, sideBlock, skillBlock]) {
     if (block.length > 0) {

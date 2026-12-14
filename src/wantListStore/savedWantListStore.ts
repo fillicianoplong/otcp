@@ -4,7 +4,12 @@ import { z } from 'zod';
 import type { DeckStoreResult } from '../deckStore/outcomes.ts';
 import { addOrIncrementSavedCollectionItem } from '../collectionStore/savedCollectionStore.ts';
 import { getSupabaseClient } from '../shared/supabase/client.ts';
-import type { GuestWantList, WantListItem, WantListItemInput, WantListItemUpdate } from './types.ts';
+import type {
+  GuestWantList,
+  WantListItem,
+  WantListItemInput,
+  WantListItemUpdate,
+} from './types.ts';
 import type { ItemCondition } from '../collectionStore/types.ts';
 
 const listRowSchema = z.object({
@@ -82,10 +87,7 @@ function rowToItem(row: ItemRow): WantListItem | null {
   };
 }
 
-function listFromRows(
-  listRow: z.infer<typeof listRowSchema>,
-  itemRows: ItemRow[],
-): GuestWantList {
+function listFromRows(listRow: z.infer<typeof listRowSchema>, itemRows: ItemRow[]): GuestWantList {
   const items = itemRows
     .map((row) => rowToItem(row))
     .filter((item): item is WantListItem => item !== null);
@@ -262,9 +264,7 @@ export async function addOrIncrementSavedWantListItem(
   try {
     const { data: existing, error: findError } = await client
       .from('want_list_items')
-      .select(
-        WANT_LIST_ITEM_SELECT,
-      )
+      .select(WANT_LIST_ITEM_SELECT)
       .eq('want_list_id', listId)
       .eq('card_id', cardId)
       .eq('target_set', input.setCode)
@@ -285,12 +285,11 @@ export async function addOrIncrementSavedWantListItem(
           ...(input.purchasePrice !== undefined ? { purchase_price: input.purchasePrice } : {}),
         })
         .eq('id', parsed.data.id)
-        .select(
-          WANT_LIST_ITEM_SELECT,
-        )
+        .select(WANT_LIST_ITEM_SELECT)
         .single();
 
-      if (updateError || !updated) return storeError(updateError?.message || 'Could not update list.');
+      if (updateError || !updated)
+        return storeError(updateError?.message || 'Could not update list.');
       const parsedUpdated = itemRowSchema.safeParse(updated);
       if (!parsedUpdated.success) return storeError('List data is invalid.', false);
       const item = rowToItem(parsedUpdated.data);
@@ -311,12 +310,11 @@ export async function addOrIncrementSavedWantListItem(
         ...(input.purchasePrice !== undefined ? { purchase_price: input.purchasePrice } : {}),
         ...(input.condition != null ? { condition: input.condition } : {}),
       })
-      .select(
-        WANT_LIST_ITEM_SELECT,
-      )
+      .select(WANT_LIST_ITEM_SELECT)
       .single();
 
-    if (insertError || !inserted) return storeError(insertError?.message || 'Could not add to list.');
+    if (insertError || !inserted)
+      return storeError(insertError?.message || 'Could not add to list.');
     const parsedInserted = itemRowSchema.safeParse(inserted);
     if (!parsedInserted.success) return storeError('List data is invalid.', false);
     const item = rowToItem(parsedInserted.data);
@@ -338,7 +336,12 @@ export async function removeOneSavedWantListCardCopy(
   if (!item) return notFound();
 
   if (item.quantity > 1) {
-    return updateSavedWantListItem(listId, item.id, { quantity: item.quantity - 1 }, clientOverride);
+    return updateSavedWantListItem(
+      listId,
+      item.id,
+      { quantity: item.quantity - 1 },
+      clientOverride,
+    );
   }
   return removeSavedWantListItem(listId, item.id, clientOverride);
 }

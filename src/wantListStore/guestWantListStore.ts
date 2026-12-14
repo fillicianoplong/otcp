@@ -152,7 +152,10 @@ export function wantListQuantityForCard(list: GuestWantList, cardId: number): nu
     .reduce((sum, item) => sum + item.quantity, 0);
 }
 
-export function addOrIncrementWantListItem(listId: string, input: WantListItemInput): WantListItem | null {
+export function addOrIncrementWantListItem(
+  listId: string,
+  input: WantListItemInput,
+): WantListItem | null {
   const envelope = readEnvelope();
   const list = envelope.lists.find((entry) => entry.id === listId);
   if (!list) return null;

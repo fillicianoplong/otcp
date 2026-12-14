@@ -127,9 +127,10 @@ export function ListEditorPage() {
     () => (liveList ? valueLinesFromWantListItems(liveList.items, catalogById) : []),
     [liveList, catalogById],
   );
-  const [statusMessage, setStatusMessage] = useState<{ tone: 'ok' | 'refuse'; text: string } | null>(
-    null,
-  );
+  const [statusMessage, setStatusMessage] = useState<{
+    tone: 'ok' | 'refuse';
+    text: string;
+  } | null>(null);
 
   if (!listId) {
     return <Navigate to="/lists" replace />;
@@ -200,7 +201,10 @@ export function ListEditorPage() {
     removeWantListItem(listId, itemId);
   };
 
-  const handleCheckOff = async (itemId: string, options: { addToCollection: boolean; copyPurchasePrice: boolean }) => {
+  const handleCheckOff = async (
+    itemId: string,
+    options: { addToCollection: boolean; copyPurchasePrice: boolean },
+  ) => {
     if (signedIn) {
       const result = await checkOffSavedWantListItem({
         listId,
@@ -295,7 +299,9 @@ export function ListEditorPage() {
             : undefined
         }
       >
-        {desktop ? <div className="rounded-md border border-border bg-surface p-3">{finder}</div> : null}
+        {desktop ? (
+          <div className="rounded-md border border-border bg-surface p-3">{finder}</div>
+        ) : null}
         <ListItemsTable
           list={liveList}
           onRemoveItem={handleRemoveItem}

@@ -3,7 +3,12 @@ import { z } from 'zod';
 
 import { getSupabaseClient } from '../shared/supabase/client.ts';
 import type { DeckStoreResult } from '../deckStore/outcomes.ts';
-import type { CollectionItem, CollectionItemInput, CollectionItemUpdate, ItemCondition } from './types.ts';
+import type {
+  CollectionItem,
+  CollectionItemInput,
+  CollectionItemUpdate,
+  ItemCondition,
+} from './types.ts';
 
 const collectionRowSchema = z.object({
   id: z.string().uuid(),
@@ -76,11 +81,7 @@ export async function listSavedCollectionItems(
   }
 
   try {
-    const { data, error } = await client
-      .from('collection_items')
-      .select(
-        COLLECTION_ITEM_SELECT,
-      );
+    const { data, error } = await client.from('collection_items').select(COLLECTION_ITEM_SELECT);
 
     if (error) {
       return storeError(error.message || 'Could not load collection.');
@@ -121,9 +122,7 @@ export async function addOrIncrementSavedCollectionItem(
   try {
     const { data: existing, error: findError } = await client
       .from('collection_items')
-      .select(
-        COLLECTION_ITEM_SELECT,
-      )
+      .select(COLLECTION_ITEM_SELECT)
       .eq('owner_id', session.user.id)
       .eq('card_id', cardId)
       .eq('set_code', input.setCode)
@@ -148,9 +147,7 @@ export async function addOrIncrementSavedCollectionItem(
         .from('collection_items')
         .update(patch)
         .eq('id', parsed.data.id)
-        .select(
-          COLLECTION_ITEM_SELECT,
-        )
+        .select(COLLECTION_ITEM_SELECT)
         .single();
 
       if (updateError || !updated) {
@@ -181,9 +178,7 @@ export async function addOrIncrementSavedCollectionItem(
         ...(input.myValue !== undefined ? { my_value: input.myValue } : {}),
         ...(input.note ? { note: input.note } : {}),
       })
-      .select(
-        COLLECTION_ITEM_SELECT,
-      )
+      .select(COLLECTION_ITEM_SELECT)
       .single();
 
     if (insertError || !inserted) {
@@ -227,7 +222,11 @@ export async function updateSavedCollectionItem(
 
   try {
     if (patch.quantity !== undefined && patch.quantity <= 0) {
-      const { data, error } = await client.from('collection_items').delete().eq('id', id).select('id');
+      const { data, error } = await client
+        .from('collection_items')
+        .delete()
+        .eq('id', id)
+        .select('id');
       if (error) return storeError(error.message || 'Could not remove collection item.');
       if (!data?.length) return storeError('Collection item not found.', false);
       return { ok: true };

@@ -9,8 +9,7 @@ export function collectionItemForDeckCard(
   const printing = defaultPrintingFromCard(card);
   const key = printingKey(printing.setCode, printing.rarity);
   const exact = items.find(
-    (item) =>
-      item.cardId === card.id && printingKey(item.setCode, item.rarity) === key,
+    (item) => item.cardId === card.id && printingKey(item.setCode, item.rarity) === key,
   );
   if (exact) return exact;
   return items.find((item) => item.cardId === card.id);

@@ -27,7 +27,8 @@ export function DeckAddMissingToListButton({
       type="button"
       variant="secondary"
       onClick={() => {
-        const targetListId = listId ?? listGuestWantLists()[0]?.id ?? createGuestWantList('Missing from deck').id;
+        const targetListId =
+          listId ?? listGuestWantLists()[0]?.id ?? createGuestWantList('Missing from deck').id;
         for (const entry of missing) {
           if (entry.missing <= 0) continue;
           const card = catalogById.get(entry.cardId);

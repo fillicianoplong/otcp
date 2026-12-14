@@ -14,11 +14,7 @@ export type ExportCardMeta = {
 export type ExportCardLookup = (id: number) => ExportCardMeta | undefined;
 
 export type YdkImportRefusalReason =
-  | 'encoding'
-  | 'size'
-  | 'markers'
-  | 'unknown_ids'
-  | 'skill_conflict';
+  'encoding' | 'size' | 'markers' | 'unknown_ids' | 'skill_conflict';
 
 export type ImportYdkResult =
   | { ok: true; lists: DeckExportLists }

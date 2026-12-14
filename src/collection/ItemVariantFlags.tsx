@@ -8,11 +8,7 @@ type VariantSource = Pick<
 
 type ItemVariantFlagsProps = {
   item: VariantSource;
-  onChange: (patch: {
-    variantEu?: boolean;
-    variant1st?: boolean;
-    variantFaded?: boolean;
-  }) => void;
+  onChange: (patch: { variantEu?: boolean; variant1st?: boolean; variantFaded?: boolean }) => void;
 };
 
 function Flag({

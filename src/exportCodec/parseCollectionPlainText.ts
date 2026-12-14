@@ -7,8 +7,7 @@ export type ParsedCollectionLine = {
 };
 
 export type ParseCollectionPlainTextResult =
-  | { ok: true; lines: ParsedCollectionLine[] }
-  | { ok: false; errors: string[] };
+  { ok: true; lines: ParsedCollectionLine[] } | { ok: false; errors: string[] };
 
 const LINE_RE = /^\s*(\d+)\s*[xX]?\s+(.+?)\s*$/;
 
@@ -38,7 +37,10 @@ export function parseCollectionPlainText(
 ): ParseCollectionPlainTextResult {
   const errors: string[] = [];
   const lines: ParsedCollectionLine[] = [];
-  const rawLines = text.split(/\r?\n/).map((line) => line.trim()).filter(Boolean);
+  const rawLines = text
+    .split(/\r?\n/)
+    .map((line) => line.trim())
+    .filter(Boolean);
 
   for (const [index, line] of rawLines.entries()) {
     const match = LINE_RE.exec(line);

@@ -219,7 +219,8 @@ export function DeckEditorPage() {
   const setIndex = catalogState.status === 'ready' ? catalogState.setIndex : undefined;
   const catalogCards = catalogState.status === 'ready' ? catalogState.cards : [];
   const exportLookup = useMemo(
-    () => (catalogState.status === 'ready' ? exportCardLookupFromCatalog(catalogState.cards) : null),
+    () =>
+      catalogState.status === 'ready' ? exportCardLookupFromCatalog(catalogState.cards) : null,
     [catalogState],
   );
 
@@ -638,10 +639,7 @@ export function DeckEditorPage() {
             actions={
               <>
                 <DeckAddToCollectionButton draft={draft} catalogById={catalogById} />
-                <DeckAddMissingToListButton
-                  missing={missingEntries}
-                  catalogById={catalogById}
-                />
+                <DeckAddMissingToListButton missing={missingEntries} catalogById={catalogById} />
                 {exportLookup ? (
                   <>
                     <DeckExportMenu

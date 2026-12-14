@@ -1,8 +1,5 @@
 import type { GuestDeckDraft } from '../deckStore/types.ts';
-import {
-  addOrIncrementCollectionItem,
-  defaultPrintingFromCard,
-} from '../collectionStore/index.ts';
+import { addOrIncrementCollectionItem, defaultPrintingFromCard } from '../collectionStore/index.ts';
 import type { YugiohCard } from '../shared/schema/card.ts';
 import { Button } from '../ui/Button.tsx';
 

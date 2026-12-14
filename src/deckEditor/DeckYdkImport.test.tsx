@@ -19,9 +19,7 @@ describe('DeckYdkImport', () => {
     });
     const ydk = encodeYdk({ main: [1], extra: [], side: [], skillId: null });
 
-    render(
-      <DeckYdkImport lookup={lookup} onImported={onImported} onRefused={onRefused} />,
-    );
+    render(<DeckYdkImport lookup={lookup} onImported={onImported} onRefused={onRefused} />);
 
     const user = userEvent.setup();
     const input = document.querySelector('input[type="file"]') as HTMLInputElement;

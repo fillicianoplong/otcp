@@ -26,7 +26,9 @@ export const SEARCH_DATA_TABLE_COLUMNS: readonly TableColumn[] = [
   })),
 ];
 
-export function catalogVisibilityFromColumnSetup(setup: ColumnConfigSetup): CatalogTableColumnVisibility {
+export function catalogVisibilityFromColumnSetup(
+  setup: ColumnConfigSetup,
+): CatalogTableColumnVisibility {
   return catalogTableVisibilityFromRecord(setup.visibility);
 }
 

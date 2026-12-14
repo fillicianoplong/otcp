@@ -10,23 +10,23 @@ function zoneLine(label: string, ids: readonly number[], byId: Map<number, Yugio
   const counts = new Map<number, number>();
   for (const id of ids) counts.set(id, (counts.get(id) ?? 0) + 1);
   return (
-  <section className="space-y-2">
-    <h2 className="text-sm font-semibold text-heading">
-      {label} <span className="font-normal text-text-2">({ids.length})</span>
-    </h2>
-    <ul className="divide-y divide-edge rounded-md border border-border">
-      {[...counts.entries()].map(([cardId, qty]) => {
-        const card = byId.get(cardId);
-        const name = card?.name ?? `Card #${cardId}`;
-        return (
-          <li key={`${label}-${cardId}`} className="px-3 py-2 text-sm text-heading">
-            {name}
-            {qty > 1 ? <span className="text-text-2"> ×{qty}</span> : null}
-          </li>
-        );
-      })}
-    </ul>
-  </section>
+    <section className="space-y-2">
+      <h2 className="text-sm font-semibold text-heading">
+        {label} <span className="font-normal text-text-2">({ids.length})</span>
+      </h2>
+      <ul className="divide-y divide-edge rounded-md border border-border">
+        {[...counts.entries()].map(([cardId, qty]) => {
+          const card = byId.get(cardId);
+          const name = card?.name ?? `Card #${cardId}`;
+          return (
+            <li key={`${label}-${cardId}`} className="px-3 py-2 text-sm text-heading">
+              {name}
+              {qty > 1 ? <span className="text-text-2"> ×{qty}</span> : null}
+            </li>
+          );
+        })}
+      </ul>
+    </section>
   );
 }
 

@@ -1,7 +1,15 @@
 import AxeBuilder from '@axe-core/playwright';
 import { expect, test } from '@playwright/test';
 
-const PRIMARY_PATHS = ['/otcp/search', '/otcp/formats', '/otcp/decks', '/otcp/collection', '/otcp/lists', '/otcp/about', '/otcp/notices'] as const;
+const PRIMARY_PATHS = [
+  '/otcp/search',
+  '/otcp/formats',
+  '/otcp/decks',
+  '/otcp/collection',
+  '/otcp/lists',
+  '/otcp/about',
+  '/otcp/notices',
+] as const;
 
 async function expectNoAxeViolations(path: string, page: import('@playwright/test').Page) {
   await page.goto(path);
