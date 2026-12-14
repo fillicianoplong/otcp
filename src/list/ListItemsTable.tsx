@@ -5,10 +5,11 @@ import { CatalogArtImage } from '../catalog/CatalogArtImage.tsx';
 import { ListRowCompactIcons } from '../catalog/ListRowCompactIcons.tsx';
 import { buildSearchCardDetailPath } from '../catalog/searchCardLinks.ts';
 import { useCardCatalog } from '../catalog/useCardCatalog.ts';
-import {
-  collectionConditionLabel,
-  collectionMarketCell,
-} from '../collection/collectionRowCells.ts';
+import { collectionMarketCell } from '../collection/collectionRowCells.ts';
+import { EditableNoteCell } from '../dataTable/EditableNoteCell.tsx';
+import { ItemConditionSelect } from '../collection/ItemConditionSelect.tsx';
+import { ItemVariantFlags } from '../collection/ItemVariantFlags.tsx';
+import type { WantListItemUpdate } from '../wantListStore/types.ts';
 import { EditableUsdCell } from '../dataTable/EditableUsdCell.tsx';
 import type { YugiohCard } from '../shared/schema/card.ts';
 import { CheckOffListItemButton } from './CheckOffListItemButton.tsx';
@@ -32,13 +33,16 @@ const LIST_ITEM_COLUMNS: readonly TableColumn[] = [
   { id: 'rarity', label: 'Rarity' },
   { id: 'purchase', label: 'Purchase price' },
   { id: 'market', label: 'Market price' },
+  { id: 'condition', label: 'Condition', defaultVisible: false },
+  { id: 'note', label: 'Note', defaultVisible: false },
+  { id: 'variants', label: 'Variants', defaultVisible: false },
 ];
 
 function cellForColumn(
   columnId: string,
   item: WantListItem,
   card: YugiohCard | undefined,
-  onPurchasePriceChange: (itemId: string, value: number | null) => void,
+  onPatch: (itemId: string, patch: WantListItemUpdate) => void,
 ): ReactNode {
   switch (columnId) {
     case 'name':
@@ -50,19 +54,33 @@ function cellForColumn(
     case 'rarity':
       return item.rarity;
     case 'condition':
-      return collectionConditionLabel(item.condition);
+      return (
+        <ItemConditionSelect
+          value={item.condition}
+          label="Condition"
+          onChange={(next) => onPatch(item.id, { condition: next })}
+        />
+      );
     case 'purchase':
       return (
         <EditableUsdCell
           value={item.purchasePrice}
           label="Purchase price"
-          onCommit={(value) => onPurchasePriceChange(item.id, value)}
+          onCommit={(value) => onPatch(item.id, { purchasePrice: value })}
         />
       );
     case 'market':
       return collectionMarketCell(card);
     case 'note':
-      return item.note?.trim() ? item.note : '—';
+      return (
+        <EditableNoteCell
+          value={item.note}
+          label="Note"
+          onCommit={(value) => onPatch(item.id, { note: value })}
+        />
+      );
+    case 'variants':
+      return <ItemVariantFlags item={item} onChange={(patch) => onPatch(item.id, patch)} />;
     default:
       return '—';
   }
@@ -71,7 +89,7 @@ function cellForColumn(
 type ListItemsTableProps = {
   list: GuestWantList;
   onRemoveItem: (itemId: string) => void;
-  onUpdateItem: (itemId: string, patch: { purchasePrice?: number | null }) => void | Promise<void>;
+  onUpdateItem: (itemId: string, patch: WantListItemUpdate) => void | Promise<void>;
   onCheckOff: (
     itemId: string,
     options: { addToCollection: boolean; copyPurchasePrice: boolean },
@@ -84,8 +102,8 @@ export function ListItemsTable({
   onUpdateItem,
   onCheckOff,
 }: ListItemsTableProps) {
-  const onPurchasePriceChange = (itemId: string, value: number | null) => {
-    void onUpdateItem(itemId, { purchasePrice: value });
+  const onPatch = (itemId: string, patch: WantListItemUpdate) => {
+    void onUpdateItem(itemId, patch);
   };
   const catalog = useCardCatalog();
   const items = useMemo(
@@ -223,7 +241,7 @@ export function ListItemsTable({
                           {card.name}
                         </Link>
                       ) : (
-                        cellForColumn(column.id, item, card, onPurchasePriceChange)
+                        cellForColumn(column.id, item, card, onPatch)
                       )}
                     </td>
                   ))}

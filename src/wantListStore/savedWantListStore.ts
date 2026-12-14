@@ -13,6 +13,9 @@ const listRowSchema = z.object({
   updated_at: z.string(),
 });
 
+const WANT_LIST_ITEM_SELECT =
+  'id, want_list_id, card_id, quantity, target_set, target_rarity, note, acquired, purchase_price, condition, variant_eu, variant_1st, variant_faded, my_value';
+
 const itemRowSchema = z.object({
   id: z.string().uuid(),
   want_list_id: z.string().uuid(),
@@ -24,6 +27,10 @@ const itemRowSchema = z.object({
   acquired: z.boolean(),
   purchase_price: z.number().nullable().optional(),
   condition: z.enum(['nm', 'lp', 'mp', 'hp', 'dmg']).nullable().optional(),
+  variant_eu: z.boolean().optional(),
+  variant_1st: z.boolean().optional(),
+  variant_faded: z.boolean().optional(),
+  my_value: z.number().nullable().optional(),
 });
 
 type ItemRow = z.infer<typeof itemRowSchema>;
@@ -66,6 +73,10 @@ function rowToItem(row: ItemRow): WantListItem | null {
     ...(row.note ? { note: row.note } : {}),
     ...(row.purchase_price != null ? { purchasePrice: Number(row.purchase_price) } : {}),
     ...(row.condition != null ? { condition: row.condition as ItemCondition } : {}),
+    ...(row.variant_eu ? { variantEu: true } : {}),
+    ...(row.variant_1st ? { variant1st: true } : {}),
+    ...(row.variant_faded ? { variantFaded: true } : {}),
+    ...(row.my_value != null ? { myValue: Number(row.my_value) } : {}),
     acquiredAt: row.acquired ? new Date().toISOString() : null,
     updatedAt: new Date().toISOString(),
   };
@@ -97,7 +108,7 @@ export async function listSavedWantLists(
       .from('want_lists')
       .select(
         `id, name, updated_at,
-        want_list_items ( id, want_list_id, card_id, quantity, target_set, target_rarity, note, acquired, purchase_price, condition )`,
+        want_list_items ( ${WANT_LIST_ITEM_SELECT} )`,
       )
       .order('updated_at', { ascending: false });
 
@@ -135,7 +146,7 @@ export async function loadSavedWantList(
       .from('want_lists')
       .select(
         `id, name, updated_at,
-        want_list_items ( id, want_list_id, card_id, quantity, target_set, target_rarity, note, acquired, purchase_price, condition )`,
+        want_list_items ( ${WANT_LIST_ITEM_SELECT} )`,
       )
       .eq('id', listId)
       .maybeSingle();
@@ -252,7 +263,7 @@ export async function addOrIncrementSavedWantListItem(
     const { data: existing, error: findError } = await client
       .from('want_list_items')
       .select(
-        'id, want_list_id, card_id, quantity, target_set, target_rarity, note, acquired, purchase_price, condition',
+        WANT_LIST_ITEM_SELECT,
       )
       .eq('want_list_id', listId)
       .eq('card_id', cardId)
@@ -275,7 +286,7 @@ export async function addOrIncrementSavedWantListItem(
         })
         .eq('id', parsed.data.id)
         .select(
-          'id, want_list_id, card_id, quantity, target_set, target_rarity, note, acquired, purchase_price, condition',
+          WANT_LIST_ITEM_SELECT,
         )
         .single();
 
@@ -301,7 +312,7 @@ export async function addOrIncrementSavedWantListItem(
         ...(input.condition != null ? { condition: input.condition } : {}),
       })
       .select(
-        'id, want_list_id, card_id, quantity, target_set, target_rarity, note, acquired, purchase_price, condition',
+        WANT_LIST_ITEM_SELECT,
       )
       .single();
 
@@ -413,6 +424,10 @@ export async function updateSavedWantListItem(
   if (patch.note !== undefined) update.note = patch.note;
   if (patch.purchasePrice !== undefined) update.purchase_price = patch.purchasePrice;
   if (patch.condition !== undefined) update.condition = patch.condition;
+  if (patch.variantEu !== undefined) update.variant_eu = patch.variantEu;
+  if (patch.variant1st !== undefined) update.variant_1st = patch.variant1st;
+  if (patch.variantFaded !== undefined) update.variant_faded = patch.variantFaded;
+  if (patch.myValue !== undefined) update.my_value = patch.myValue;
   if (patch.acquiredAt !== undefined) update.acquired = patch.acquiredAt != null;
 
   if (patch.quantity !== undefined && patch.quantity <= 0) {

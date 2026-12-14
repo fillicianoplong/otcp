@@ -40,5 +40,9 @@ export type WantListItemUpdate = {
   note?: string | null;
   purchasePrice?: number | null;
   condition?: ItemCondition | null;
+  variantEu?: boolean;
+  variant1st?: boolean;
+  variantFaded?: boolean;
+  myValue?: number | null;
   acquiredAt?: string | null;
 };

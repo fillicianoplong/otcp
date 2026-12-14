@@ -41,7 +41,7 @@ import {
   updateSavedWantListItem,
 } from '../wantListStore/savedWantListStore.ts';
 import { updateWantListItem } from '../wantListStore/guestWantListStore.ts';
-import type { GuestWantList } from '../wantListStore/types.ts';
+import type { GuestWantList, WantListItemUpdate } from '../wantListStore/types.ts';
 import type { YugiohCard } from '../shared/schema/card.ts';
 import { Button } from '../ui/Button.tsx';
 import { Input } from '../ui/Input.tsx';
@@ -183,10 +183,7 @@ export function ListEditorPage() {
     removeOneWantListCardCopy(listId, card.id);
   };
 
-  const handleUpdateItem = async (
-    itemId: string,
-    patch: { purchasePrice?: number | null },
-  ) => {
+  const handleUpdateItem = async (itemId: string, patch: WantListItemUpdate) => {
     if (signedIn) {
       await updateSavedWantListItem(listId, itemId, patch);
       await reloadSaved();

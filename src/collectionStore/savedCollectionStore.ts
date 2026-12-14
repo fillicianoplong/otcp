@@ -17,7 +17,11 @@ const collectionRowSchema = z.object({
   variant_1st: z.boolean().optional(),
   variant_faded: z.boolean().optional(),
   my_value: z.number().nullable().optional(),
+  note: z.string().nullable().optional(),
 });
+
+const COLLECTION_ITEM_SELECT =
+  'id, card_id, quantity, set_code, rarity, purchase_price, condition, variant_eu, variant_1st, variant_faded, my_value, note';
 
 type CollectionRow = z.infer<typeof collectionRowSchema>;
 
@@ -59,6 +63,7 @@ function rowToItem(row: CollectionRow): CollectionItem | null {
     ...(row.variant_1st ? { variant1st: true } : {}),
     ...(row.variant_faded ? { variantFaded: true } : {}),
     ...(row.my_value != null ? { myValue: Number(row.my_value) } : {}),
+    ...(row.note ? { note: row.note } : {}),
   };
 }
 
@@ -74,7 +79,7 @@ export async function listSavedCollectionItems(
     const { data, error } = await client
       .from('collection_items')
       .select(
-        'id, card_id, quantity, set_code, rarity, purchase_price, condition, variant_eu, variant_1st, variant_faded, my_value',
+        COLLECTION_ITEM_SELECT,
       );
 
     if (error) {
@@ -117,7 +122,7 @@ export async function addOrIncrementSavedCollectionItem(
     const { data: existing, error: findError } = await client
       .from('collection_items')
       .select(
-        'id, card_id, quantity, set_code, rarity, purchase_price, condition, variant_eu, variant_1st, variant_faded, my_value',
+        COLLECTION_ITEM_SELECT,
       )
       .eq('owner_id', session.user.id)
       .eq('card_id', cardId)
@@ -144,7 +149,7 @@ export async function addOrIncrementSavedCollectionItem(
         .update(patch)
         .eq('id', parsed.data.id)
         .select(
-          'id, card_id, quantity, set_code, rarity, purchase_price, condition, variant_eu, variant_1st, variant_faded, my_value',
+          COLLECTION_ITEM_SELECT,
         )
         .single();
 
@@ -174,9 +179,10 @@ export async function addOrIncrementSavedCollectionItem(
         ...(input.variant1st ? { variant_1st: true } : {}),
         ...(input.variantFaded ? { variant_faded: true } : {}),
         ...(input.myValue !== undefined ? { my_value: input.myValue } : {}),
+        ...(input.note ? { note: input.note } : {}),
       })
       .select(
-        'id, card_id, quantity, set_code, rarity, purchase_price, condition, variant_eu, variant_1st, variant_faded, my_value',
+        COLLECTION_ITEM_SELECT,
       )
       .single();
 
@@ -213,6 +219,7 @@ export async function updateSavedCollectionItem(
   if (patch.variant1st !== undefined) update.variant_1st = patch.variant1st;
   if (patch.variantFaded !== undefined) update.variant_faded = patch.variantFaded;
   if (patch.myValue !== undefined) update.my_value = patch.myValue;
+  if (patch.note !== undefined) update.note = patch.note;
 
   if (Object.keys(update).length === 0) {
     return { ok: true };

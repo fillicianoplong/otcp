@@ -220,6 +220,10 @@ export function updateWantListItem(
   if (patch.note !== undefined) item.note = patch.note ?? undefined;
   if (patch.purchasePrice !== undefined) item.purchasePrice = patch.purchasePrice;
   if (patch.condition !== undefined) item.condition = patch.condition;
+  if (patch.variantEu !== undefined) item.variantEu = patch.variantEu;
+  if (patch.variant1st !== undefined) item.variant1st = patch.variant1st;
+  if (patch.variantFaded !== undefined) item.variantFaded = patch.variantFaded;
+  if (patch.myValue !== undefined) item.myValue = patch.myValue;
   if (patch.acquiredAt !== undefined) item.acquiredAt = patch.acquiredAt;
   item.updatedAt = nowIso();
   list.updatedAt = item.updatedAt;

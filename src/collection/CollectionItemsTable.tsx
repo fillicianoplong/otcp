@@ -5,7 +5,10 @@ import { CatalogArtImage } from '../catalog/CatalogArtImage.tsx';
 import { useCardCatalog } from '../catalog/useCardCatalog.ts';
 import { buildSearchCardDetailPath } from '../catalog/searchCardLinks.ts';
 import { useCollectionData } from './CollectionDataContext.tsx';
-import type { CollectionItem } from '../collectionStore/index.ts';
+import type { CollectionItem, CollectionItemUpdate } from '../collectionStore/index.ts';
+import { EditableNoteCell } from '../dataTable/EditableNoteCell.tsx';
+import { ItemConditionSelect } from './ItemConditionSelect.tsx';
+import { ItemVariantFlags } from './ItemVariantFlags.tsx';
 import type { YugiohCard } from '../shared/schema/card.ts';
 import { ColumnHeader } from '../ui/ColumnHeader.tsx';
 import {
@@ -18,7 +21,7 @@ import {
 import { orderedVisibleTableColumns, type TableColumn } from '../ui/tableColumns.ts';
 import { useTableColumnSetup } from '../ui/useTableColumnVisibility.ts';
 import { EditableUsdCell } from '../dataTable/EditableUsdCell.tsx';
-import { collectionConditionLabel, collectionMarketCell } from './collectionRowCells.ts';
+import { collectionMarketCell } from './collectionRowCells.ts';
 import { ListRowCompactIcons } from '../catalog/ListRowCompactIcons.tsx';
 
 const COLLECTION_COLUMNS: readonly TableColumn[] = [
@@ -29,13 +32,15 @@ const COLLECTION_COLUMNS: readonly TableColumn[] = [
   { id: 'condition', label: 'Condition' },
   { id: 'purchase', label: 'Purchase price' },
   { id: 'market', label: 'Market price' },
+  { id: 'note', label: 'Note', defaultVisible: false },
+  { id: 'variants', label: 'Variants', defaultVisible: false },
 ];
 
 function cellForColumn(
   columnId: string,
   item: CollectionItem,
   card: YugiohCard | undefined,
-  onPurchasePriceChange: (itemId: string, value: number | null) => void,
+  onPatch: (itemId: string, patch: CollectionItemUpdate) => void,
 ): ReactNode {
   switch (columnId) {
     case 'name':
@@ -47,17 +52,35 @@ function cellForColumn(
     case 'rarity':
       return item.rarity;
     case 'condition':
-      return collectionConditionLabel(item.condition);
+      return (
+        <ItemConditionSelect
+          value={item.condition}
+          label="Condition"
+          onChange={(next) => onPatch(item.id, { condition: next })}
+        />
+      );
     case 'purchase':
       return (
         <EditableUsdCell
           value={item.purchasePrice}
           label="Purchase price"
-          onCommit={(value) => onPurchasePriceChange(item.id, value)}
+          onCommit={(value) => onPatch(item.id, { purchasePrice: value })}
         />
       );
     case 'market':
       return collectionMarketCell(card);
+    case 'note':
+      return (
+        <EditableNoteCell
+          value={item.note}
+          label="Note"
+          onCommit={(value) => onPatch(item.id, { note: value })}
+        />
+      );
+    case 'variants':
+      return (
+        <ItemVariantFlags item={item} onChange={(patch) => onPatch(item.id, patch)} />
+      );
     default:
       return '—';
   }
@@ -94,8 +117,8 @@ function CollectionCompactRow({ item, card }: { item: CollectionItem; card: Yugi
 export function CollectionItemsTable() {
   const catalog = useCardCatalog();
   const { items, updateItem } = useCollectionData();
-  const onPurchasePriceChange = (itemId: string, value: number | null) => {
-    void updateItem(itemId, { purchasePrice: value });
+  const onPatch = (itemId: string, patch: CollectionItemUpdate) => {
+    void updateItem(itemId, patch);
   };
   const { visibility, order, setVisibility, setOrder } = useTableColumnSetup(
     'collection',
@@ -183,7 +206,7 @@ export function CollectionItemsTable() {
                           {card.name}
                         </Link>
                       ) : (
-                        cellForColumn(column.id, item, card, onPurchasePriceChange)
+                        cellForColumn(column.id, item, card, onPatch)
                       )}
                     </td>
                   ))}
