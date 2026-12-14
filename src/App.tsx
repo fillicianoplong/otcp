@@ -15,6 +15,7 @@ import { AboutPage } from './pages/AboutPage';
 import { BanlistDateRedirect } from './pages/BanlistDateRedirect.tsx';
 import { CardDetailPage } from './pages/CardDetailPage';
 import { SearchPage } from './pages/SearchPage';
+import { ShareListPage } from './pages/ShareListPage.tsx';
 import { StyleGuidePage } from './pages/StyleGuidePage';
 
 export function App() {
@@ -39,6 +40,7 @@ export function App() {
               <Route path="about" element={<AboutPage />} />
               <Route path="styleguide" element={<StyleGuidePage />} />
               <Route path="account" element={<AccountPage />} />
+              <Route path="share/:token" element={<ShareListPage />} />
               <Route path="notices" element={<Navigate to="/about" replace />} />
               <Route path="*" element={<NotFoundPage />} />
             </Route>

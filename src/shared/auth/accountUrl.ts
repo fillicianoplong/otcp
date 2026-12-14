@@ -30,7 +30,12 @@ export function parseSafeInAppReturnTo(raw: string | null | undefined): string |
   if (raw.includes('://')) {
     return null;
   }
-  if (!raw.startsWith('/decks')) {
+  if (
+    !raw.startsWith('/decks') &&
+    !raw.startsWith('/lists') &&
+    !raw.startsWith('/collection') &&
+    !raw.startsWith('/share/')
+  ) {
     return null;
   }
   return raw;
