@@ -67,6 +67,8 @@ import {
 } from '../exportCodec/deckListsFromDraft.ts';
 import type { DeckExportLists } from '../exportCodec/types.ts';
 import type { YugiohCard } from '../shared/schema/card.ts';
+import { ValueSummaryBar } from '../valueSummary/ValueSummaryBar.tsx';
+import { valueLinesFromDeckCardIds } from '../valueSummary/deckValueLines.ts';
 
 const panelClassName = 'rounded-md border border-border bg-surface p-4';
 
@@ -152,7 +154,7 @@ export function DeckEditorPage() {
   const { draftId } = useParams();
   const desktop = useMinViewportWidth(DECK_EDITOR_SPLIT_MIN_PX);
   const { state: catalogState } = useCardCatalog();
-  const { ownedCountForCard } = useCollectionData();
+  const { items: collectionItems, ownedCountForCard } = useCollectionData();
   const initialDraft = draftId ? getGuestDeckDraft(draftId) : null;
   const [draft, setDraft] = useState<GuestDeckDraft | null>(initialDraft);
   const [nameDraft, setNameDraft] = useState(initialDraft?.name ?? '');
@@ -203,6 +205,15 @@ export function DeckEditorPage() {
     }
     return new Map(catalogState.cards.map((card) => [card.id, card]));
   }, [catalogState]);
+
+  const deckValueLines = useMemo(() => {
+    if (!draft) return [];
+    return valueLinesFromDeckCardIds(
+      { main: draft.main, extra: draft.extra, side: draft.side },
+      catalogById,
+      collectionItems,
+    );
+  }, [catalogById, collectionItems, draft]);
 
   const setIndex = catalogState.status === 'ready' ? catalogState.setIndex : undefined;
   const catalogCards = catalogState.status === 'ready' ? catalogState.cards : [];
@@ -667,6 +678,8 @@ export function DeckEditorPage() {
             />
           </Toolbar>
         </div>
+
+        <ValueSummaryBar lines={deckValueLines} label="Deck value summary" />
 
         {isGenesysFormat(draft.formatId) && genesysStatus ? (
           <GenesysPointsBar
