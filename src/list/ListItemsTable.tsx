@@ -11,6 +11,7 @@ import {
 } from '../collection/collectionRowCells.ts';
 import { formatStorePrice } from '../prices/formatPrice.ts';
 import type { YugiohCard } from '../shared/schema/card.ts';
+import { CheckOffListItemButton } from './CheckOffListItemButton.tsx';
 import { Button } from '../ui/Button.tsx';
 import { ColumnHeader } from '../ui/ColumnHeader.tsx';
 import {
@@ -160,14 +161,22 @@ export function ListItemsTable({ listId }: ListItemsTableProps) {
                   </p>
                 </div>
               </Link>
-              <Button
-                type="button"
-                variant="secondary"
-                aria-label={`Remove ${name} from list`}
-                onClick={() => removeWantListItem(listId, item.id)}
-              >
-                Remove
-              </Button>
+              <div className="flex shrink-0 flex-col gap-1">
+                <CheckOffListItemButton
+                  listId={listId}
+                  itemId={item.id}
+                  cardName={name}
+                  hasPurchasePrice={item.purchasePrice != null}
+                />
+                <Button
+                  type="button"
+                  variant="secondary"
+                  aria-label={`Remove ${name} from list`}
+                  onClick={() => removeWantListItem(listId, item.id)}
+                >
+                  Remove
+                </Button>
+              </div>
             </li>
           );
         })}
@@ -213,14 +222,22 @@ export function ListItemsTable({ listId }: ListItemsTableProps) {
                     </td>
                   ))}
                   <td className={tableCellClass}>
-                    <Button
-                      type="button"
-                      variant="secondary"
-                      aria-label={`Remove ${name} from list`}
-                      onClick={() => removeWantListItem(listId, item.id)}
-                    >
-                      Remove
-                    </Button>
+                    <div className="flex flex-wrap gap-2">
+                      <CheckOffListItemButton
+                        listId={listId}
+                        itemId={item.id}
+                        cardName={name}
+                        hasPurchasePrice={item.purchasePrice != null}
+                      />
+                      <Button
+                        type="button"
+                        variant="secondary"
+                        aria-label={`Remove ${name} from list`}
+                        onClick={() => removeWantListItem(listId, item.id)}
+                      >
+                        Remove
+                      </Button>
+                    </div>
                   </td>
                 </tr>
               );

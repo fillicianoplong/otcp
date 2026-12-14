@@ -20,3 +20,4 @@ export type {
   WantListItemInput,
   WantListItemUpdate,
 } from './types.ts';
+export { checkOffWantListItem } from './checkOff.ts';
