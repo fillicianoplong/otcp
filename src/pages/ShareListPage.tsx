@@ -82,10 +82,13 @@ export function ShareListPage() {
   }, []);
 
   useEffect(() => {
-    if (!token) return;
+    if (!token) {
+      queueMicrotask(() => setPayload(null));
+      return;
+    }
     const guest = resolveGuestShare(token);
     if (guest !== 'loading') {
-      setPayload(guest);
+      queueMicrotask(() => setPayload(guest));
       return;
     }
     let cancelled = false;

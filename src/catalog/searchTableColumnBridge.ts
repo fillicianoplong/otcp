@@ -6,7 +6,6 @@ import {
 import {
   CATALOG_TABLE_OPTIONAL_COLUMN_DEFS,
   catalogTableVisibilityFromRecord,
-  normalizeCatalogTableColumnOrder,
   type CatalogTableColumnVisibility,
   type CatalogTableOptionalColumnId,
 } from './catalogTableColumns.ts';

@@ -46,7 +46,9 @@ export function FilterPresetControls({
   }, [userId]);
 
   useEffect(() => {
-    void reload();
+    queueMicrotask(() => {
+      void reload();
+    });
   }, [reload]);
 
   if (!userId) {

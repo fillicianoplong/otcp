@@ -17,7 +17,7 @@ export function EditableUsdCell({ value, label, onCommit }: EditableUsdCellProps
 
   useEffect(() => {
     if (!editing) {
-      setDraft(formatDraft(value));
+      queueMicrotask(() => setDraft(formatDraft(value)));
     }
   }, [editing, value]);
 

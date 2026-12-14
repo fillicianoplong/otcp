@@ -14,7 +14,9 @@ export function EditableNoteCell({ value, label, onCommit }: EditableNoteCellPro
   const [editing, setEditing] = useState(false);
 
   useEffect(() => {
-    if (!editing) setDraft(value?.trim() ?? '');
+    if (!editing) {
+      queueMicrotask(() => setDraft(value?.trim() ?? ''));
+    }
   }, [editing, value]);
 
   const display = value?.trim() ? value.trim() : '—';

@@ -7,6 +7,16 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Added
+
+- Shared `columnConfigStore` for Lists, Collection, and Search table column visibility and order, with signed-in profile sync.
+- Editable purchase price on Collection and List items; deck value summaries inherit paid amounts from matching collection printings.
+- Value summary bars on Collection and Deck pages (Lists already had one): Current, Paid, P/L, and priced row counts.
+- Per-item condition, variant flags, note, and optional my-value override in Collection and List tables.
+- Deck share links (guest snapshots and signed-in Supabase tokens) with a unified read-only share page.
+- Signed-in saved filter presets on Search; guests are prompted to sign in.
+- Supabase migration stubs for `profiles.saved_filter_presets` and `collection_items.note` (apply manually).
+
 ## [0.2.0] - 2026-11-01
 
 ### Added

@@ -10,6 +10,21 @@ Fast web card lookup for trading card game players — search, formats, banlists
 
 **R2 large images:** Full-size card art is stored in the `otcp-card-images` bucket and served from the public R2 base URL configured in the data-refresh workflow (`R2_PUBLIC_BASE_URL`). The scheduled refresh step needs repository secrets `R2_ACCOUNT_ID`, `R2_ACCESS_KEY_ID`, and `R2_SECRET_ACCESS_KEY` (Object Read & Write on that bucket). Forks and pull request CI omit those secrets, so the pipeline skips the upload and still publishes the catalog with R2 URLs in `images.large`.
 
+## Repository layout
+
+| Path | Purpose |
+|---|---|
+| `src/pages` | Routed screens (Search, Collection, Lists, Deck editor, share) |
+| `src/catalog` | Card index, filters, search table prefs, filter presets |
+| `src/collection`, `src/list`, `src/deckEditor` | Feature UI built on Ink tables and toolbars |
+| `src/collectionStore`, `src/wantListStore`, `src/deckStore` | Guest localStorage and signed-in Supabase stores |
+| `src/valueSummary` | Shared value bar and total helpers |
+| `src/share` | Want-list and deck share snapshots and RPC helpers |
+| `src/dataTable` | Column config store and editable table cells |
+| `supabase/migrations` | Schema SQL (commit-only; apply on your Supabase project) |
+| `e2e` | Playwright smoke and visual layout tests |
+| `docs` | SRS, architecture, UI spec, implementation plan, release notes |
+
 ## Getting started
 
 Requires **Node 22** (see `.nvmrc` and `package.json` `engines`).
@@ -61,6 +76,7 @@ npm run test:e2e -- e2e/visual.spec.ts --update-snapshots
 - [Implementation plan](docs/IMPLEMENTATION_PLAN.md) (version 1.0; also as [Word](docs/Plong_OTCP_Implementation_Plan.docx) and [PDF](docs/out/Plong_OTCP_Implementation_Plan.pdf))
 - [Diagrams](docs/diagrams/) (PlantUML sources, rendered in [docs/images](docs/images/))
 - [Changelog](CHANGELOG.md)
+- [Release notes (Should milestone)](docs/RELEASE_NOTES.md)
 
 ## License
 
