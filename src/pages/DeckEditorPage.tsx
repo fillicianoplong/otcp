@@ -56,6 +56,7 @@ import { PageContainer } from '../ui/PageContainer.tsx';
 import { SectionHeader } from '../ui/SectionHeader.tsx';
 import { SortSelect } from '../ui/SortSelect.tsx';
 import { Toolbar } from '../ui/Toolbar.tsx';
+import { ydkDownloadFilename } from '../exportCodec/deckFileName.ts';
 import {
   deckExportListsFromDraft,
   exportCardLookupFromCatalog,
@@ -619,7 +620,7 @@ export function DeckEditorPage() {
                     <DeckExportMenu
                       lists={deckExportListsFromDraft(draft)}
                       lookup={exportLookup}
-                      ydkFilename="deck.ydk"
+                      ydkFilename={ydkDownloadFilename(draft.name)}
                       onStatus={(text, tone) => setMessage({ tone, text })}
                     />
                     <DeckYdkImport

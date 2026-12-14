@@ -1,3 +1,4 @@
+export { ydkDownloadFilename } from './deckFileName.ts';
 export {
   deckExportListsFromDraft,
   exportCardLookupFromCatalog,

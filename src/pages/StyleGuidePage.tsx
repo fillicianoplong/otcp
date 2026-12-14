@@ -41,7 +41,7 @@ import {
   tableWrapClass,
 } from '../ui/classes.ts';
 import monsterFixture from '../../tests/fixtures/schema/monster-normal.json';
-import { validateYugiohCard } from '../shared/schema/card.ts';
+import { validateYugiohCard } from '../shared/schema/validate.ts';
 import {
   defaultTableColumnVisibility,
   normalizeTableColumnOrder,
